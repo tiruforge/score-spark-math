@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import HomeScreen from "@/components/HomeScreen";
 import GameScreen from "@/components/GameScreen";
 import GameOverScreen from "@/components/GameOverScreen";
@@ -7,16 +7,25 @@ import SettingsScreen from "@/components/SettingsScreen";
 import DailyChallengeScreen from "@/components/DailyChallengeScreen";
 import AchievementsScreen from "@/components/AchievementsScreen";
 import AchievementToast from "@/components/AchievementToast";
+import AuthScreen from "@/components/AuthScreen";
+import FriendsScreen from "@/components/FriendsScreen";
+import ChallengeScreen from "@/components/ChallengeScreen";
+import PendingChallengesScreen from "@/components/PendingChallengesScreen";
+import ChallengePlayScreen from "@/components/ChallengePlayScreen";
 import type { Difficulty } from "@/lib/game";
 import { updateStats, checkNewAchievements, addCoins, type Achievement } from "@/lib/achievements";
+import { useAuth } from "@/lib/auth-context";
 
-type Screen = "home" | "game" | "gameover" | "scores" | "settings" | "daily" | "achievements";
+type Screen = "home" | "game" | "gameover" | "scores" | "settings" | "daily" | "achievements" | "auth" | "friends" | "challenge" | "pending-challenges" | "challenge-play";
 
 export default function Index() {
+  const { user } = useAuth();
   const [screen, setScreen] = useState<Screen>("home");
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const [lastScore, setLastScore] = useState({ score: 0, total: 10 });
   const [toastAchievements, setToastAchievements] = useState<Achievement[]>([]);
+  const [challengeTarget, setChallengeTarget] = useState<{ userId: string; name: string }>({ userId: "", name: "" });
+  const [challengePlayData, setChallengePlayData] = useState<{ id: string; questions: unknown; difficulty: string; challengerName: string } | null>(null);
 
   const startGame = (d: Difficulty) => {
     setDifficulty(d);
@@ -25,26 +34,47 @@ export default function Index() {
 
   const handleGameOver = (score: number, total: number) => {
     setLastScore({ score, total });
-
-    // Track stats & achievements for regular games
     const stats = updateStats({
       totalGamesPlayed: 1,
       totalCorrectAnswers: score,
       totalPerfectRounds: score === total ? 1 : 0,
       [`${difficulty}GamesCompleted`]: 1,
     } as any);
-
     const coins = score * 5;
     if (coins > 0) addCoins(coins);
-
     const newAchs = checkNewAchievements(stats);
     if (newAchs.length > 0) setToastAchievements(newAchs);
-
     setScreen("gameover");
   };
 
   const handleAchievementUnlocked = (achs: Achievement[]) => {
     setToastAchievements(achs);
+  };
+
+  const handleFriendsClick = () => {
+    if (!user) {
+      setScreen("auth");
+    } else {
+      setScreen("friends");
+    }
+  };
+
+  const handleChallengesClick = () => {
+    if (!user) {
+      setScreen("auth");
+    } else {
+      setScreen("pending-challenges");
+    }
+  };
+
+  const handleChallenge = (friendUserId: string, friendName: string) => {
+    setChallengeTarget({ userId: friendUserId, name: friendName });
+    setScreen("challenge");
+  };
+
+  const handleAcceptChallenge = (challengeId: string, questions: unknown, difficulty: string, challengerName: string) => {
+    setChallengePlayData({ id: challengeId, questions, difficulty, challengerName });
+    setScreen("challenge-play");
   };
 
   return (
@@ -56,6 +86,9 @@ export default function Index() {
           onSettings={() => setScreen("settings")}
           onDailyChallenge={() => setScreen("daily")}
           onAchievements={() => setScreen("achievements")}
+          onFriends={handleFriendsClick}
+          onChallenges={handleChallengesClick}
+          isLoggedIn={!!user}
         />
       )}
       {screen === "game" && (
@@ -68,6 +101,17 @@ export default function Index() {
       {screen === "settings" && <SettingsScreen onBack={() => setScreen("home")} />}
       {screen === "daily" && <DailyChallengeScreen onBack={() => setScreen("home")} onAchievementUnlocked={handleAchievementUnlocked} />}
       {screen === "achievements" && <AchievementsScreen onBack={() => setScreen("home")} />}
+      {screen === "auth" && <AuthScreen onBack={() => setScreen("home")} onSuccess={() => setScreen("friends")} />}
+      {screen === "friends" && <FriendsScreen onBack={() => setScreen("home")} onChallenge={handleChallenge} />}
+      {screen === "challenge" && (
+        <ChallengeScreen opponentUserId={challengeTarget.userId} opponentName={challengeTarget.name} onBack={() => setScreen("friends")} />
+      )}
+      {screen === "pending-challenges" && (
+        <PendingChallengesScreen onBack={() => setScreen("home")} onAcceptChallenge={handleAcceptChallenge} />
+      )}
+      {screen === "challenge-play" && challengePlayData && (
+        <ChallengePlayScreen {...challengePlayData} onBack={() => setScreen("home")} />
+      )}
 
       {toastAchievements.length > 0 && (
         <AchievementToast achievements={toastAchievements} onDone={() => setToastAchievements([])} />

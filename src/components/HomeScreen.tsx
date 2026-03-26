@@ -1,4 +1,4 @@
-import { Trophy, Settings, Zap, Brain, Flame, Calendar, Award, Coins } from "lucide-react";
+import { Trophy, Settings, Zap, Brain, Flame, Calendar, Award, Coins, Users, Swords, LogIn } from "lucide-react";
 import type { Difficulty } from "@/lib/game";
 import { playClick } from "@/lib/sounds";
 import { getDailyChallengeState } from "@/lib/daily-challenge";
@@ -10,9 +10,12 @@ interface Props {
   onSettings: () => void;
   onDailyChallenge: () => void;
   onAchievements: () => void;
+  onFriends: () => void;
+  onChallenges: () => void;
+  isLoggedIn: boolean;
 }
 
-export default function HomeScreen({ onStart, onScores, onSettings, onDailyChallenge, onAchievements }: Props) {
+export default function HomeScreen({ onStart, onScores, onSettings, onDailyChallenge, onAchievements, onFriends, onChallenges, isLoggedIn }: Props) {
   const start = (d: Difficulty) => {
     playClick();
     onStart(d);
@@ -55,6 +58,24 @@ export default function HomeScreen({ onStart, onScores, onSettings, onDailyChall
           </span>
         )}
       </button>
+
+      {/* Friends & Challenges Buttons */}
+      <div className="flex gap-3 w-full max-w-xs animate-slide-up" style={{ animationDelay: "0.15s" }}>
+        <button
+          onClick={() => { playClick(); onFriends(); }}
+          className="flex-1 game-card p-3 rounded-2xl flex items-center gap-2 hover:bg-secondary/50 transition-colors"
+        >
+          <Users className="w-5 h-5 text-primary" />
+          <span className="font-display font-bold text-sm">{isLoggedIn ? "Friends" : "Login"}</span>
+        </button>
+        <button
+          onClick={() => { playClick(); onChallenges(); }}
+          className="flex-1 game-card p-3 rounded-2xl flex items-center gap-2 hover:bg-secondary/50 transition-colors"
+        >
+          <Swords className="w-5 h-5 text-hard" />
+          <span className="font-display font-bold text-sm">Challenges</span>
+        </button>
+      </div>
 
       <div className="flex flex-col gap-3 w-full max-w-xs animate-slide-up" style={{ animationDelay: "0.2s" }}>
         <button onClick={() => start("easy")} className="btn-easy flex items-center gap-3 px-6 py-4 rounded-2xl text-xl transition-all duration-200">
