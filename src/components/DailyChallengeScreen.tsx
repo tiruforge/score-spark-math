@@ -75,9 +75,9 @@ function CompletedView({ state, onBack }: { state: ReturnType<typeof getDailyCha
 }
 
 function ChallengeGame({ onBack, onAchievementUnlocked }: { onBack: () => void; onAchievementUnlocked?: (a: Achievement[]) => void }) {
-  const { questions, difficulty } = getDailyQuestions();
+  const { questions, difficulty: difficulties } = getDailyQuestions();
   const settings = getSettings();
-  const timerDuration = getTimerDuration(difficulty);
+  const timerDuration = getTimerDuration("medium");
 
   const [qIndex, setQIndex] = useState(0);
   const [score, setScore] = useState(0);
@@ -101,7 +101,6 @@ function ChallengeGame({ onBack, onAchievementUnlocked }: { onBack: () => void; 
       totalPerfectRounds: finalScore === 5 ? 1 : 0,
       highestStreak: finalStreak,
       dailyChallengesCompleted: 1,
-      [`${difficulty}GamesCompleted`]: 1,
     } as any);
 
     const newAchs = checkNewAchievements(stats);
@@ -110,18 +109,15 @@ function ChallengeGame({ onBack, onAchievementUnlocked }: { onBack: () => void; 
     }
 
     setFinished(true);
-  }, [difficulty, onAchievementUnlocked]);
+  }, [onAchievementUnlocked]);
 
-  // Timer
+  // Timer — only ticks down, does NOT auto-advance on timeout
   useEffect(() => {
     if (answerState || finished) return;
     timerRef.current = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
           clearInterval(timerRef.current);
-          if (settings.soundEnabled) playWrong();
-          setAnswerState("wrong");
-          setTimeout(() => advance(score, 0), 1200);
           return 0;
         }
         return t - 1;
@@ -181,7 +177,7 @@ function ChallengeGame({ onBack, onAchievementUnlocked }: { onBack: () => void; 
           <Calendar className="w-5 h-5 text-primary" />
           <span className="font-display font-bold text-lg text-primary">Daily Challenge</span>
         </div>
-        <span className="font-display text-sm text-muted-foreground capitalize">{diffLabel[difficulty]}</span>
+        <span className="font-display text-sm text-muted-foreground capitalize">{difficulties[qIndex]}</span>
       </div>
 
       {/* Progress */}

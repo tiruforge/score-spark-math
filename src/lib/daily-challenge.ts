@@ -32,23 +32,12 @@ function dateSeed(dateStr: string): number {
   return Math.abs(hash) || 1;
 }
 
-export function getDailyQuestions(): { questions: Question[]; difficulty: Difficulty } {
-  const today = getTodayStr();
-  const rng = seededRandom(dateSeed(today));
+export function getDailyQuestions(): { questions: Question[]; difficulty: Difficulty[] } {
+  const difficulties: Difficulty[] = ["easy", "easy", "medium", "medium", "hard"];
 
-  // Rotate difficulty daily
-  const dayNum = Math.floor(Date.now() / 86400000);
-  const difficulties: Difficulty[] = ["easy", "medium", "hard"];
-  const difficulty = difficulties[dayNum % 3];
+  const questions: Question[] = difficulties.map(d => generateQuestion(d));
 
-  const questions: Question[] = [];
-  for (let i = 0; i < 5; i++) {
-    // Use rng to make it deterministic per day (though generateQuestion uses Math.random)
-    // We'll generate fresh questions — they're random but the difficulty is fixed per day
-    questions.push(generateQuestion(difficulty));
-  }
-
-  return { questions, difficulty };
+  return { questions, difficulty: difficulties };
 }
 
 export function getDailyChallengeState(): DailyChallengeState {
