@@ -14,7 +14,111 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      challenges: {
+        Row: {
+          challenger_id: string
+          challenger_score: number | null
+          created_at: string
+          difficulty: string
+          id: string
+          opponent_id: string
+          opponent_score: number | null
+          questions: Json
+          status: string
+          updated_at: string
+          winner_id: string | null
+        }
+        Insert: {
+          challenger_id: string
+          challenger_score?: number | null
+          created_at?: string
+          difficulty?: string
+          id?: string
+          opponent_id: string
+          opponent_score?: number | null
+          questions?: Json
+          status?: string
+          updated_at?: string
+          winner_id?: string | null
+        }
+        Update: {
+          challenger_id?: string
+          challenger_score?: number | null
+          created_at?: string
+          difficulty?: string
+          id?: string
+          opponent_id?: string
+          opponent_score?: number | null
+          questions?: Json
+          status?: string
+          updated_at?: string
+          winner_id?: string | null
+        }
+        Relationships: []
+      }
+      friends: {
+        Row: {
+          addressee_id: string
+          created_at: string
+          id: string
+          requester_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          addressee_id: string
+          created_at?: string
+          id?: string
+          requester_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          addressee_id?: string
+          created_at?: string
+          id?: string
+          requester_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_emoji: string
+          created_at: string
+          display_name: string
+          games_played: number
+          id: string
+          total_coins: number
+          updated_at: string
+          user_code: string
+          user_id: string
+        }
+        Insert: {
+          avatar_emoji?: string
+          created_at?: string
+          display_name: string
+          games_played?: number
+          id?: string
+          total_coins?: number
+          updated_at?: string
+          user_code: string
+          user_id: string
+        }
+        Update: {
+          avatar_emoji?: string
+          created_at?: string
+          display_name?: string
+          games_played?: number
+          id?: string
+          total_coins?: number
+          updated_at?: string
+          user_code?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
