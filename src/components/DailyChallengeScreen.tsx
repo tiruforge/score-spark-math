@@ -101,7 +101,6 @@ function ChallengeGame({ onBack, onAchievementUnlocked }: { onBack: () => void; 
       totalPerfectRounds: finalScore === 5 ? 1 : 0,
       highestStreak: finalStreak,
       dailyChallengesCompleted: 1,
-      [`${difficulty}GamesCompleted`]: 1,
     } as any);
 
     const newAchs = checkNewAchievements(stats);
@@ -110,7 +109,7 @@ function ChallengeGame({ onBack, onAchievementUnlocked }: { onBack: () => void; 
     }
 
     setFinished(true);
-  }, [difficulty, onAchievementUnlocked]);
+  }, [onAchievementUnlocked]);
 
   // Timer
   useEffect(() => {
