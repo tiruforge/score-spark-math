@@ -75,9 +75,9 @@ function CompletedView({ state, onBack }: { state: ReturnType<typeof getDailyCha
 }
 
 function ChallengeGame({ onBack, onAchievementUnlocked }: { onBack: () => void; onAchievementUnlocked?: (a: Achievement[]) => void }) {
-  const { questions, difficulty } = getDailyQuestions();
+  const { questions, difficulty: difficulties } = getDailyQuestions();
   const settings = getSettings();
-  const timerDuration = getTimerDuration(difficulty);
+  const timerDuration = getTimerDuration("medium");
 
   const [qIndex, setQIndex] = useState(0);
   const [score, setScore] = useState(0);
