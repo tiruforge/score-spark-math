@@ -177,7 +177,7 @@ function ChallengeGame({ onBack, onAchievementUnlocked }: { onBack: () => void; 
           <Calendar className="w-5 h-5 text-primary" />
           <span className="font-display font-bold text-lg text-primary">Daily Challenge</span>
         </div>
-        <span className="font-display text-sm text-muted-foreground capitalize">{diffLabel[difficulty]}</span>
+        <span className="font-display text-sm text-muted-foreground capitalize">{difficulties[qIndex]}</span>
       </div>
 
       {/* Progress */}
