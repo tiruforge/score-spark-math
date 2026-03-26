@@ -111,16 +111,13 @@ function ChallengeGame({ onBack, onAchievementUnlocked }: { onBack: () => void; 
     setFinished(true);
   }, [onAchievementUnlocked]);
 
-  // Timer
+  // Timer — only ticks down, does NOT auto-advance on timeout
   useEffect(() => {
     if (answerState || finished) return;
     timerRef.current = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
           clearInterval(timerRef.current);
-          if (settings.soundEnabled) playWrong();
-          setAnswerState("wrong");
-          setTimeout(() => advance(score, 0), 1200);
           return 0;
         }
         return t - 1;
