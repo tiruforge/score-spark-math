@@ -287,11 +287,11 @@ export default function FriendsScreen({ onBack, onChallenge }: Props) {
           <div className="game-card p-1 rounded-xl">
             <input
               type="text"
-              placeholder="Enter friend code (e.g. A1B2C3D4)"
+              placeholder="Enter friend code (e.g. tirumala@12)"
               value={friendCode}
-              onChange={(e) => setFriendCode(e.target.value.toUpperCase())}
-              maxLength={8}
-              className="w-full bg-transparent px-4 py-3 rounded-xl font-display text-lg tracking-widest text-center text-foreground placeholder:text-muted-foreground placeholder:text-sm placeholder:tracking-normal outline-none uppercase"
+              onChange={(e) => setFriendCode(e.target.value)}
+              maxLength={30}
+              className="w-full bg-transparent px-4 py-3 rounded-xl font-display text-lg text-center text-foreground placeholder:text-muted-foreground placeholder:text-sm outline-none"
             />
           </div>
           <button
