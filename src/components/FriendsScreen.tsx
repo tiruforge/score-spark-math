@@ -93,6 +93,22 @@ export default function FriendsScreen({ onBack, onChallenge }: Props) {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
+  // Realtime subscription for instant updates
+  useEffect(() => {
+    if (!user) return;
+    const channel = supabase
+      .channel('friends-realtime')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'friends',
+      }, () => {
+        fetchData();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [user, fetchData]);
+
   const handleAddFriend = async () => {
     if (!user || !friendCode.trim()) return;
     playClick();
