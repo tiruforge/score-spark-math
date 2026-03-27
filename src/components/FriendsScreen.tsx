@@ -296,7 +296,7 @@ export default function FriendsScreen({ onBack, onChallenge }: Props) {
           </div>
           <button
             onClick={handleAddFriend}
-            disabled={friendCode.trim().length < 4}
+            disabled={friendCode.trim().length < 3}
             className="btn-easy flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-lg transition-all disabled:opacity-50"
           >
             <UserPlus className="w-5 h-5" />
