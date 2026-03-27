@@ -45,28 +45,6 @@ export default function HomeScreen({ onStart, onScores, onSettings, onDailyChall
         </div>
       </div>
 
-      {/* Daily Challenge Banner */}
-      <button
-        onClick={() => { playClick(); onDailyChallenge(); }}
-        className="w-full max-w-xs game-card p-4 rounded-2xl flex items-center gap-3 hover:bg-secondary/50 transition-colors animate-slide-up"
-        style={{ animationDelay: "0.1s" }}
-      >
-        <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center">
-          <Calendar className="w-6 h-6 text-primary" />
-        </div>
-        <div className="text-left flex-1">
-          <div className="font-display font-bold">Daily Challenge</div>
-          <div className="text-sm text-muted-foreground">
-            {dailyState.completed ? "✅ Completed today!" : "🎯 5 questions · Bonus coins"}
-          </div>
-        </div>
-        {dailyState.streak > 0 && (
-          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-easy/20 text-easy font-display font-bold text-xs">
-            <Flame className="w-3 h-3" /> {dailyState.streak}
-          </span>
-        )}
-      </button>
-
       {/* Friends & Challenges Buttons */}
       <div className="flex gap-3 w-full max-w-xs animate-slide-up" style={{ animationDelay: "0.15s" }}>
         <button
