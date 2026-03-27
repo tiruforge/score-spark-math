@@ -98,7 +98,7 @@ export default function FriendsScreen({ onBack, onChallenge }: Props) {
     playClick();
     setMessage("");
 
-    const code = friendCode.trim().toUpperCase();
+    const code = friendCode.trim().toLowerCase();
 
     // Find user by code
     const { data: target } = await supabase
