@@ -104,7 +104,7 @@ export default function FriendsScreen({ onBack, onChallenge }: Props) {
     const { data: target } = await supabase
       .from("profiles")
       .select("*")
-      .eq("user_code", code)
+      .ilike("user_code", code)
       .single();
 
     if (!target) {
