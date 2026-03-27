@@ -98,13 +98,13 @@ export default function FriendsScreen({ onBack, onChallenge }: Props) {
     playClick();
     setMessage("");
 
-    const code = friendCode.trim().toUpperCase();
+    const code = friendCode.trim().toLowerCase();
 
     // Find user by code
     const { data: target } = await supabase
       .from("profiles")
       .select("*")
-      .eq("user_code", code)
+      .ilike("user_code", code)
       .single();
 
     if (!target) {
@@ -287,16 +287,16 @@ export default function FriendsScreen({ onBack, onChallenge }: Props) {
           <div className="game-card p-1 rounded-xl">
             <input
               type="text"
-              placeholder="Enter friend code (e.g. A1B2C3D4)"
+              placeholder="Enter friend code (e.g. tirumala@12)"
               value={friendCode}
-              onChange={(e) => setFriendCode(e.target.value.toUpperCase())}
-              maxLength={8}
-              className="w-full bg-transparent px-4 py-3 rounded-xl font-display text-lg tracking-widest text-center text-foreground placeholder:text-muted-foreground placeholder:text-sm placeholder:tracking-normal outline-none uppercase"
+              onChange={(e) => setFriendCode(e.target.value)}
+              maxLength={30}
+              className="w-full bg-transparent px-4 py-3 rounded-xl font-display text-lg text-center text-foreground placeholder:text-muted-foreground placeholder:text-sm outline-none"
             />
           </div>
           <button
             onClick={handleAddFriend}
-            disabled={friendCode.trim().length < 4}
+            disabled={friendCode.trim().length < 3}
             className="btn-easy flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-lg transition-all disabled:opacity-50"
           >
             <UserPlus className="w-5 h-5" />

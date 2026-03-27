@@ -7,7 +7,7 @@ import SettingsScreen from "@/components/SettingsScreen";
 import DailyChallengeScreen from "@/components/DailyChallengeScreen";
 import AchievementsScreen from "@/components/AchievementsScreen";
 import AchievementToast from "@/components/AchievementToast";
-import AuthScreen from "@/components/AuthScreen";
+import OnboardingScreen from "@/components/OnboardingScreen";
 import FriendsScreen from "@/components/FriendsScreen";
 import ChallengeScreen from "@/components/ChallengeScreen";
 import PendingChallengesScreen from "@/components/PendingChallengesScreen";
@@ -16,16 +16,32 @@ import type { Difficulty } from "@/lib/game";
 import { updateStats, checkNewAchievements, addCoins, type Achievement } from "@/lib/achievements";
 import { useAuth } from "@/lib/auth-context";
 
-type Screen = "home" | "game" | "gameover" | "scores" | "settings" | "daily" | "achievements" | "auth" | "friends" | "challenge" | "pending-challenges" | "challenge-play";
+type Screen = "home" | "game" | "gameover" | "scores" | "settings" | "daily" | "achievements" | "onboarding" | "friends" | "challenge" | "pending-challenges" | "challenge-play";
 
 export default function Index() {
-  const { user } = useAuth();
+  const { isOnboarded, loading, profile } = useAuth();
   const [screen, setScreen] = useState<Screen>("home");
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const [lastScore, setLastScore] = useState({ score: 0, total: 10 });
   const [toastAchievements, setToastAchievements] = useState<Achievement[]>([]);
   const [challengeTarget, setChallengeTarget] = useState<{ userId: string; name: string }>({ userId: "", name: "" });
   const [challengePlayData, setChallengePlayData] = useState<{ id: string; questions: unknown; difficulty: string; challengerName: string } | null>(null);
+
+  // Show onboarding if not onboarded yet
+  if (!loading && !isOnboarded) {
+    return <OnboardingScreen onComplete={() => setScreen("home")} />;
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-bounce-in text-center">
+          <h1 className="text-4xl font-display font-bold">Math<span className="text-primary">Match</span></h1>
+          <p className="text-muted-foreground mt-2">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   const startGame = (d: Difficulty) => {
     setDifficulty(d);
@@ -51,22 +67,6 @@ export default function Index() {
     setToastAchievements(achs);
   };
 
-  const handleFriendsClick = () => {
-    if (!user) {
-      setScreen("auth");
-    } else {
-      setScreen("friends");
-    }
-  };
-
-  const handleChallengesClick = () => {
-    if (!user) {
-      setScreen("auth");
-    } else {
-      setScreen("pending-challenges");
-    }
-  };
-
   const handleChallenge = (friendUserId: string, friendName: string) => {
     setChallengeTarget({ userId: friendUserId, name: friendName });
     setScreen("challenge");
@@ -86,9 +86,9 @@ export default function Index() {
           onSettings={() => setScreen("settings")}
           onDailyChallenge={() => setScreen("daily")}
           onAchievements={() => setScreen("achievements")}
-          onFriends={handleFriendsClick}
-          onChallenges={handleChallengesClick}
-          isLoggedIn={!!user}
+          onFriends={() => setScreen("friends")}
+          onChallenges={() => setScreen("pending-challenges")}
+          userCode={profile?.userCode || ""}
         />
       )}
       {screen === "game" && (
@@ -101,7 +101,6 @@ export default function Index() {
       {screen === "settings" && <SettingsScreen onBack={() => setScreen("home")} />}
       {screen === "daily" && <DailyChallengeScreen onBack={() => setScreen("home")} onAchievementUnlocked={handleAchievementUnlocked} />}
       {screen === "achievements" && <AchievementsScreen onBack={() => setScreen("home")} />}
-      {screen === "auth" && <AuthScreen onBack={() => setScreen("home")} onSuccess={() => setScreen("friends")} />}
       {screen === "friends" && <FriendsScreen onBack={() => setScreen("home")} onChallenge={handleChallenge} />}
       {screen === "challenge" && (
         <ChallengeScreen opponentUserId={challengeTarget.userId} opponentName={challengeTarget.name} onBack={() => setScreen("friends")} />

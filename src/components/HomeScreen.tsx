@@ -1,4 +1,4 @@
-import { Trophy, Settings, Zap, Brain, Flame, Calendar, Award, Coins, Users, Swords, LogIn } from "lucide-react";
+import { Trophy, Settings, Zap, Brain, Flame, Calendar, Award, Coins, Users, Swords, Hash } from "lucide-react";
 import type { Difficulty } from "@/lib/game";
 import { playClick } from "@/lib/sounds";
 import { getDailyChallengeState } from "@/lib/daily-challenge";
@@ -12,10 +12,10 @@ interface Props {
   onAchievements: () => void;
   onFriends: () => void;
   onChallenges: () => void;
-  isLoggedIn: boolean;
+  userCode: string;
 }
 
-export default function HomeScreen({ onStart, onScores, onSettings, onDailyChallenge, onAchievements, onFriends, onChallenges, isLoggedIn }: Props) {
+export default function HomeScreen({ onStart, onScores, onSettings, onDailyChallenge, onAchievements, onFriends, onChallenges, userCode }: Props) {
   const start = (d: Difficulty) => {
     playClick();
     onStart(d);
@@ -31,9 +31,17 @@ export default function HomeScreen({ onStart, onScores, onSettings, onDailyChall
           Math<span className="text-primary">Match</span>
         </h1>
         <p className="text-muted-foreground text-lg">Test your math skills!</p>
-        <div className="flex items-center justify-center gap-1 mt-2">
-          <Coins className="w-4 h-4 text-hard" />
-          <span className="font-display font-bold text-hard">{coins}</span>
+        <div className="flex items-center justify-center gap-3 mt-2">
+          <div className="flex items-center gap-1">
+            <Coins className="w-4 h-4 text-hard" />
+            <span className="font-display font-bold text-hard">{coins}</span>
+          </div>
+          {userCode && (
+            <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10">
+              <Hash className="w-3 h-3 text-primary" />
+              <span className="font-display text-xs font-bold text-primary">{userCode}</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -66,7 +74,7 @@ export default function HomeScreen({ onStart, onScores, onSettings, onDailyChall
           className="flex-1 game-card p-3 rounded-2xl flex items-center gap-2 hover:bg-secondary/50 transition-colors"
         >
           <Users className="w-5 h-5 text-primary" />
-          <span className="font-display font-bold text-sm">{isLoggedIn ? "Friends" : "Login"}</span>
+          <span className="font-display font-bold text-sm">Friends</span>
         </button>
         <button
           onClick={() => { playClick(); onChallenges(); }}
