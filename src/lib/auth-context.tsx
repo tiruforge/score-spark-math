@@ -56,37 +56,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    let mounted = true;
+
+    // Set up auth listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (!mounted) return;
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
-        // Check if user has completed onboarding (has a profile with age set)
-        const { data } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("user_id", session.user.id)
-          .maybeSingle();
+        // Use setTimeout to avoid Supabase auth deadlock
+        setTimeout(async () => {
+          if (!mounted) return;
+          const { data } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("user_id", session.user.id)
+            .maybeSingle();
 
-        if (data && data.age !== null) {
-          setProfile({
-            userId: data.user_id,
-            displayName: data.display_name,
-            userCode: data.user_code,
-            age: data.age ?? null,
-            avatarEmoji: data.avatar_emoji,
-          });
-          setIsOnboarded(true);
-        } else {
-          setIsOnboarded(false);
-        }
+          if (data && data.age !== null) {
+            setProfile({
+              userId: data.user_id,
+              displayName: data.display_name,
+              userCode: data.user_code,
+              age: data.age ?? null,
+              avatarEmoji: data.avatar_emoji,
+            });
+            setIsOnboarded(true);
+          } else {
+            setIsOnboarded(false);
+          }
+          setLoading(false);
+        }, 0);
       } else {
         setProfile(null);
         setIsOnboarded(false);
+        setLoading(false);
       }
-      setLoading(false);
     });
 
+    // Then check existing session
     supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!mounted) return;
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
@@ -110,7 +120,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const onboard = async (name: string, age: number) => {
