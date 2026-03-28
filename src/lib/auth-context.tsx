@@ -16,7 +16,8 @@ interface AuthContextType {
   profile: UserProfile | null;
   loading: boolean;
   isOnboarded: boolean;
-  onboard: (name: string, age: number) => Promise<{ error: Error | null; userCode?: string }>;
+  onboard: (name: string, age: number, password: string) => Promise<{ error: Error | null; userCode?: string }>;
+  login: (userCode: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -29,6 +30,12 @@ function generateUserCode(name: string): string {
   return `${clean}@${num}`;
 }
 
+function userCodeToEmail(userCode: string): string {
+  // Convert user code like "tirumala@12" to a fake email
+  const sanitized = userCode.toLowerCase().replace(/@/g, "-").replace(/[^a-z0-9-]/g, "");
+  return `${sanitized}@mathmatch.local`;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -36,14 +43,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [isOnboarded, setIsOnboarded] = useState(false);
 
-  const fetchProfile = async (userId: string) => {
+  const loadProfile = async (userId: string) => {
     const { data } = await supabase
       .from("profiles")
       .select("*")
       .eq("user_id", userId)
       .maybeSingle();
 
-    if (data) {
+    if (data && data.age !== null) {
       setProfile({
         userId: data.user_id,
         displayName: data.display_name,
@@ -52,39 +59,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         avatarEmoji: data.avatar_emoji,
       });
       setIsOnboarded(true);
+      return true;
     }
+    return false;
   };
 
   useEffect(() => {
     let mounted = true;
 
-    // Set up auth listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
       if (!mounted) return;
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
-        // Use setTimeout to avoid Supabase auth deadlock
         setTimeout(async () => {
           if (!mounted) return;
-          const { data } = await supabase
-            .from("profiles")
-            .select("*")
-            .eq("user_id", session.user.id)
-            .maybeSingle();
-
-          if (data && data.age !== null) {
-            setProfile({
-              userId: data.user_id,
-              displayName: data.display_name,
-              userCode: data.user_code,
-              age: data.age ?? null,
-              avatarEmoji: data.avatar_emoji,
-            });
-            setIsOnboarded(true);
-          } else {
-            setIsOnboarded(false);
-          }
+          await loadProfile(session.user.id);
           setLoading(false);
         }, 0);
       } else {
@@ -94,28 +84,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    // Then check existing session
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (!mounted) return;
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
-        const { data } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("user_id", session.user.id)
-          .maybeSingle();
-
-        if (data && data.age !== null) {
-          setProfile({
-            userId: data.user_id,
-            displayName: data.display_name,
-            userCode: data.user_code,
-            age: data.age ?? null,
-            avatarEmoji: data.avatar_emoji,
-          });
-          setIsOnboarded(true);
-        }
+        await loadProfile(session.user.id);
       }
       setLoading(false);
     });
@@ -126,45 +100,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const onboard = async (name: string, age: number) => {
+  const onboard = async (name: string, age: number, password: string) => {
     try {
-      let currentUser = user;
-
-      // If no user session, sign in anonymously
-      if (!currentUser) {
-        const { data, error } = await supabase.auth.signInAnonymously();
-        if (error) return { error: error as Error };
-        currentUser = data.user;
-      }
-
-      if (!currentUser) return { error: new Error("Failed to create session") };
-
       const userCode = generateUserCode(name);
+      const fakeEmail = userCodeToEmail(userCode);
 
-      // Check if profile already exists (created by trigger)
-      const { data: existing } = await supabase
+      // Sign up with email/password
+      const { data, error } = await supabase.auth.signUp({
+        email: fakeEmail,
+        password,
+      });
+
+      if (error) return { error: error as Error };
+      if (!data.user) return { error: new Error("Failed to create account") };
+
+      // Wait a moment for the trigger to create the profile
+      await new Promise((r) => setTimeout(r, 500));
+
+      // Update profile with real name, age, and user code
+      const { error: updateError } = await supabase
         .from("profiles")
-        .select("id")
-        .eq("user_id", currentUser.id)
-        .maybeSingle();
+        .update({ display_name: name, age, user_code: userCode })
+        .eq("user_id", data.user.id);
 
-      if (existing) {
-        // Update existing profile
-        const { error } = await supabase
-          .from("profiles")
-          .update({ display_name: name, age, user_code: userCode })
-          .eq("user_id", currentUser.id);
-        if (error) return { error: error as Error };
-      } else {
-        // Insert new profile
-        const { error } = await supabase
-          .from("profiles")
-          .insert({ user_id: currentUser.id, display_name: name, age, user_code: userCode });
-        if (error) return { error: error as Error };
-      }
+      if (updateError) return { error: updateError as Error };
 
       setProfile({
-        userId: currentUser.id,
+        userId: data.user.id,
         displayName: name,
         userCode,
         age,
@@ -178,6 +140,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const login = async (userCode: string, password: string) => {
+    try {
+      const fakeEmail = userCodeToEmail(userCode);
+
+      const { error } = await supabase.auth.signInWithPassword({
+        email: fakeEmail,
+        password,
+      });
+
+      if (error) {
+        if (error.message.includes("Invalid login")) {
+          return { error: new Error("Wrong user code or password") };
+        }
+        return { error: error as Error };
+      }
+
+      return { error: null };
+    } catch (err) {
+      return { error: err as Error };
+    }
+  };
+
   const signOut = async () => {
     await supabase.auth.signOut();
     setProfile(null);
@@ -185,11 +169,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const refreshProfile = async () => {
-    if (user) await fetchProfile(user.id);
+    if (user) await loadProfile(user.id);
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, profile, loading, isOnboarded, onboard, signOut, refreshProfile }}>
+    <AuthContext.Provider value={{ user, session, profile, loading, isOnboarded, onboard, login, signOut, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   );

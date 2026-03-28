@@ -8,6 +8,7 @@ import DailyChallengeScreen from "@/components/DailyChallengeScreen";
 import AchievementsScreen from "@/components/AchievementsScreen";
 import AchievementToast from "@/components/AchievementToast";
 import OnboardingScreen from "@/components/OnboardingScreen";
+import LoginScreen from "@/components/LoginScreen";
 import FriendsScreen from "@/components/FriendsScreen";
 import ChallengeScreen from "@/components/ChallengeScreen";
 import PendingChallengesScreen from "@/components/PendingChallengesScreen";
@@ -17,10 +18,12 @@ import { updateStats, checkNewAchievements, addCoins, type Achievement } from "@
 import { useAuth } from "@/lib/auth-context";
 
 type Screen = "home" | "game" | "gameover" | "scores" | "settings" | "daily" | "achievements" | "onboarding" | "friends" | "challenge" | "pending-challenges" | "challenge-play";
+type AuthScreen = "signup" | "login";
 
 export default function Index() {
   const { isOnboarded, loading, profile } = useAuth();
   const [screen, setScreen] = useState<Screen>("home");
+  const [authScreen, setAuthScreen] = useState<AuthScreen>("login");
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const [lastScore, setLastScore] = useState({ score: 0, total: 10 });
   const [toastAchievements, setToastAchievements] = useState<Achievement[]>([]);
@@ -39,9 +42,12 @@ export default function Index() {
     );
   }
 
-  // Show onboarding if not onboarded yet
+  // Show auth screens if not onboarded
   if (!isOnboarded) {
-    return <OnboardingScreen onComplete={() => setScreen("home")} />;
+    if (authScreen === "signup") {
+      return <OnboardingScreen onComplete={() => setScreen("home")} onSwitchToLogin={() => setAuthScreen("login")} />;
+    }
+    return <LoginScreen onComplete={() => setScreen("home")} onSwitchToSignup={() => setAuthScreen("signup")} />;
   }
 
   const startGame = (d: Difficulty) => {
