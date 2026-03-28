@@ -8,6 +8,7 @@ import DailyChallengeScreen from "@/components/DailyChallengeScreen";
 import AchievementsScreen from "@/components/AchievementsScreen";
 import AchievementToast from "@/components/AchievementToast";
 import OnboardingScreen from "@/components/OnboardingScreen";
+import LoginScreen from "@/components/LoginScreen";
 import FriendsScreen from "@/components/FriendsScreen";
 import ChallengeScreen from "@/components/ChallengeScreen";
 import PendingChallengesScreen from "@/components/PendingChallengesScreen";
