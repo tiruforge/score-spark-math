@@ -23,6 +23,7 @@ type AuthScreen = "signup" | "login";
 export default function Index() {
   const { isOnboarded, loading, profile } = useAuth();
   const [screen, setScreen] = useState<Screen>("home");
+  const [authScreen, setAuthScreen] = useState<AuthScreen>("login");
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const [lastScore, setLastScore] = useState({ score: 0, total: 10 });
   const [toastAchievements, setToastAchievements] = useState<Achievement[]>([]);
@@ -41,9 +42,12 @@ export default function Index() {
     );
   }
 
-  // Show onboarding if not onboarded yet
+  // Show auth screens if not onboarded
   if (!isOnboarded) {
-    return <OnboardingScreen onComplete={() => setScreen("home")} />;
+    if (authScreen === "signup") {
+      return <OnboardingScreen onComplete={() => setScreen("home")} onSwitchToLogin={() => setAuthScreen("login")} />;
+    }
+    return <LoginScreen onComplete={() => setScreen("home")} onSwitchToSignup={() => setAuthScreen("signup")} />;
   }
 
   const startGame = (d: Difficulty) => {
