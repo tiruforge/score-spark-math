@@ -27,11 +27,7 @@ export default function Index() {
   const [challengeTarget, setChallengeTarget] = useState<{ userId: string; name: string }>({ userId: "", name: "" });
   const [challengePlayData, setChallengePlayData] = useState<{ id: string; questions: unknown; difficulty: string; challengerName: string } | null>(null);
 
-  // Show onboarding if not onboarded yet
-  if (!loading && !isOnboarded) {
-    return <OnboardingScreen onComplete={() => setScreen("home")} />;
-  }
-
+  // Show loading first to prevent flash of onboarding
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -41,6 +37,11 @@ export default function Index() {
         </div>
       </div>
     );
+  }
+
+  // Show onboarding if not onboarded yet
+  if (!isOnboarded) {
+    return <OnboardingScreen onComplete={() => setScreen("home")} />;
   }
 
   const startGame = (d: Difficulty) => {
