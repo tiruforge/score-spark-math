@@ -18,6 +18,7 @@ import { updateStats, checkNewAchievements, addCoins, type Achievement } from "@
 import { useAuth } from "@/lib/auth-context";
 
 type Screen = "home" | "game" | "gameover" | "scores" | "settings" | "daily" | "achievements" | "onboarding" | "friends" | "challenge" | "pending-challenges" | "challenge-play";
+type AuthScreen = "signup" | "login";
 
 export default function Index() {
   const { isOnboarded, loading, profile } = useAuth();
