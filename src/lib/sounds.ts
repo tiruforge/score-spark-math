@@ -1,3 +1,5 @@
+import { getSettings } from "@/lib/game";
+
 const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
 
 let ctx: AudioContext | null = null;
@@ -7,7 +9,12 @@ function getCtx() {
   return ctx;
 }
 
+function isSoundEnabled(): boolean {
+  return getSettings().soundEnabled;
+}
+
 export function playCorrect() {
+  if (!isSoundEnabled()) return;
   try {
     const c = getCtx();
     const o = c.createOscillator();
@@ -26,6 +33,7 @@ export function playCorrect() {
 }
 
 export function playWrong() {
+  if (!isSoundEnabled()) return;
   try {
     const c = getCtx();
     const o = c.createOscillator();
@@ -43,6 +51,7 @@ export function playWrong() {
 }
 
 export function playClick() {
+  if (!isSoundEnabled()) return;
   try {
     const c = getCtx();
     const o = c.createOscillator();
