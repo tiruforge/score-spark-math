@@ -13,6 +13,7 @@ import FriendsScreen from "@/components/FriendsScreen";
 import ChallengeScreen from "@/components/ChallengeScreen";
 import PendingChallengesScreen from "@/components/PendingChallengesScreen";
 import ChallengePlayScreen from "@/components/ChallengePlayScreen";
+import MathBackground from "@/components/MathBackground";
 import type { Difficulty } from "@/lib/game";
 import { updateStats, checkNewAchievements, addCoins, type Achievement } from "@/lib/achievements";
 import { useAuth } from "@/lib/auth-context";
@@ -86,7 +87,8 @@ export default function Index() {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen relative">
+      <MathBackground />
       {screen === "home" && (
         <HomeScreen
           onStart={startGame}
