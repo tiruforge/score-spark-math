@@ -63,7 +63,8 @@ export default function Index() {
       totalPerfectRounds: score === total ? 1 : 0,
       [`${difficulty}GamesCompleted`]: 1,
     } as any);
-    const coins = score * 5;
+    const coinsPerCorrect = difficulty === "easy" ? 5 : difficulty === "medium" ? 10 : 15;
+    const coins = score * coinsPerCorrect;
     if (coins > 0) addCoins(coins);
     const newAchs = checkNewAchievements(stats);
     if (newAchs.length > 0) setToastAchievements(newAchs);

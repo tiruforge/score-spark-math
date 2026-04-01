@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { getTimerDuration, type Difficulty, type Question } from "@/lib/game";
 import { playClick, playCorrect, playWrong } from "@/lib/sounds";
+import { addCoins } from "@/lib/achievements";
 
 interface Props {
   id: string;
@@ -28,7 +29,6 @@ export default function ChallengePlayScreen({ id, questions: rawQuestions, diffi
   const [result, setResult] = useState<{ myScore: number; theirScore: number | null; winner: string | null } | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
 
-  // Timer
   useEffect(() => {
     if (finished || answerState !== "idle") return;
     timerRef.current = setInterval(() => {
@@ -85,6 +85,15 @@ export default function ChallengePlayScreen({ id, questions: rawQuestions, diffi
       winner_id: winnerId,
     }).eq("id", id);
 
+    // Coin transfer: winner +10, loser -10
+    if (challengerScore !== null) {
+      if (winnerId === user.id) {
+        addCoins(10);
+      } else if (winnerId !== null) {
+        addCoins(-10);
+      }
+    }
+
     setResult({
       myScore: finalScore,
       theirScore: challengerScore,
@@ -104,6 +113,11 @@ export default function ChallengePlayScreen({ id, questions: rawQuestions, diffi
         <h2 className="font-display text-3xl font-bold">
           {isWinner ? "You Win! 🎉" : isDraw ? "It's a Draw!" : result.theirScore === null ? "Score Submitted!" : "You Lost 😅"}
         </h2>
+        {result.theirScore !== null && (
+          <p className="font-display text-lg">
+            {isWinner ? "+10 coins 🪙" : isDraw ? "No coins exchanged" : "-10 coins 🪙"}
+          </p>
+        )}
 
         <div className="game-card p-6 rounded-2xl w-full max-w-xs">
           <div className="flex justify-between items-center">
