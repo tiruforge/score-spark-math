@@ -87,8 +87,8 @@ export default function Index() {
   };
 
   return (
-    <div className="min-h-screen">
-      {screen === "home" && (
+    <div className="min-h-screen relative">
+      <MathBackground />
         <HomeScreen
           onStart={startGame}
           onScores={() => setScreen("scores")}
