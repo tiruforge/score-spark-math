@@ -63,6 +63,13 @@ export default function ChallengePlayScreen({ id, questions: rawQuestions, diffi
     setFinished(true);
     if (!user) return;
 
+    // Submit score via secure server-side function
+    await supabase.rpc("submit_challenge_score", {
+      p_challenge_id: id,
+      p_score: finalScore,
+    });
+
+    // Re-fetch to see result
     const { data: challenge } = await supabase
       .from("challenges")
       .select("*")
@@ -72,24 +79,12 @@ export default function ChallengePlayScreen({ id, questions: rawQuestions, diffi
     if (!challenge) return;
 
     const challengerScore = challenge.challenger_score;
-    let winnerId: string | null = null;
 
-    if (challengerScore !== null) {
-      if (finalScore > challengerScore) winnerId = user.id;
-      else if (challengerScore > finalScore) winnerId = challenge.challenger_id;
-    }
-
-    await supabase.from("challenges").update({
-      opponent_score: finalScore,
-      status: challengerScore !== null ? "completed" : "in_progress",
-      winner_id: winnerId,
-    }).eq("id", id);
-
-    // Coin transfer: winner +10, loser -10
-    if (challengerScore !== null) {
-      if (winnerId === user.id) {
+    // Local coin display update (server already transferred)
+    if (challenge.status === "completed") {
+      if (challenge.winner_id === user.id) {
         addCoins(10);
-      } else if (winnerId !== null) {
+      } else if (challenge.winner_id !== null) {
         addCoins(-10);
       }
     }
@@ -97,7 +92,7 @@ export default function ChallengePlayScreen({ id, questions: rawQuestions, diffi
     setResult({
       myScore: finalScore,
       theirScore: challengerScore,
-      winner: winnerId,
+      winner: challenge.winner_id,
     });
   };
 

@@ -87,44 +87,38 @@ export default function ChallengeScreen({ opponentUserId, opponentName, onBack }
   const finishChallenge = async (finalScore: number) => {
     if (!user || !challengeId) return;
 
+    // Submit score via secure server-side function
+    await supabase.rpc("submit_challenge_score", {
+      p_challenge_id: challengeId,
+      p_score: finalScore,
+    });
+
+    // Re-fetch challenge to see result
     const { data: challenge } = await supabase
       .from("challenges")
       .select("*")
       .eq("id", challengeId)
       .single();
 
-    if (challenge) {
+    if (challenge && challenge.status === "completed") {
       const iAmChallenger = challenge.challenger_id === user.id;
-      const updateData: Record<string, unknown> = iAmChallenger
-        ? { challenger_score: finalScore }
-        : { opponent_score: finalScore };
+      const myScore = (iAmChallenger ? challenge.challenger_score : challenge.opponent_score) ?? 0;
+      const opponentScore = (iAmChallenger ? challenge.opponent_score : challenge.challenger_score) ?? 0;
 
-      const otherScore = iAmChallenger ? challenge.opponent_score : challenge.challenger_score;
-
-      if (otherScore !== null) {
-        const theirFinal = otherScore as number;
-        let winnerId = null;
-        if (finalScore > theirFinal) winnerId = user.id;
-        else if (theirFinal > finalScore) winnerId = iAmChallenger ? challenge.opponent_id : challenge.challenger_id;
-        updateData.status = "completed";
-        updateData.winner_id = winnerId;
-
-        // Coin transfer: winner gets 10, loser loses 10
-        if (winnerId === user.id) {
-          addCoins(10);
-        } else if (winnerId !== null) {
-          addCoins(-10);
-        }
-
-        setResult({ myScore: finalScore, opponentScore: theirFinal, winner: winnerId });
-        setPhase("result");
-      } else {
-        updateData.status = "in_progress";
-        setResult({ myScore: finalScore, opponentScore: null, winner: null });
-        setPhase("waiting");
+      // Local coin display update (server already transferred coins)
+      if (challenge.winner_id === user.id) {
+        addCoins(10);
+      } else if (challenge.winner_id !== null) {
+        addCoins(-10);
       }
 
-      await supabase.from("challenges").update(updateData).eq("id", challengeId);
+      setResult({ myScore: finalScore, opponentScore, winner: challenge.winner_id });
+      setPhase("result");
+    } else {
+      // Update status to in_progress (allowed by RLS policy)
+      await supabase.from("challenges").update({ status: "in_progress" }).eq("id", challengeId);
+      setResult({ myScore: finalScore, opponentScore: null, winner: null });
+      setPhase("waiting");
     }
   };
 
