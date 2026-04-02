@@ -127,7 +127,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      submit_challenge_score: {
+        Args: { p_challenge_id: string; p_score: number }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
