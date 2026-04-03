@@ -125,4 +125,6 @@ export function getCoins(): number {
 export function resetLocalStats(): void {
   localStorage.removeItem(STATS_KEY);
   localStorage.removeItem(ACHIEVEMENTS_KEY);
+  localStorage.removeItem("mathmatch_scores");
+  localStorage.removeItem("mathmatch_daily");
 }
