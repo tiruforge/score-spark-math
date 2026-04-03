@@ -1,8 +1,11 @@
+import { useState, useEffect } from "react";
 import { Trophy, Settings, Zap, Brain, Flame, Calendar, Award, Coins, Users, Swords, Hash } from "lucide-react";
 import type { Difficulty } from "@/lib/game";
 import { playClick } from "@/lib/sounds";
 import { getDailyChallengeState } from "@/lib/daily-challenge";
 import { getCoins } from "@/lib/achievements";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
 
 interface Props {
   onStart: (d: Difficulty) => void;
@@ -16,6 +19,24 @@ interface Props {
 }
 
 export default function HomeScreen({ onStart, onScores, onSettings, onDailyChallenge, onAchievements, onFriends, onChallenges, userCode }: Props) {
+  const { user } = useAuth();
+  const [pendingCount, setPendingCount] = useState(0);
+
+  useEffect(() => {
+    if (!user) return;
+    const fetchCount = async () => {
+      const { count } = await supabase
+        .from("challenges")
+        .select("*", { count: "exact", head: true })
+        .eq("opponent_id", user.id)
+        .in("status", ["pending", "in_progress"]);
+      setPendingCount(count || 0);
+    };
+    fetchCount();
+    const interval = setInterval(fetchCount, 5000);
+    return () => clearInterval(interval);
+  }, [user]);
+
   const start = (d: Difficulty) => {
     playClick();
     onStart(d);
@@ -56,10 +77,15 @@ export default function HomeScreen({ onStart, onScores, onSettings, onDailyChall
         </button>
         <button
           onClick={() => { playClick(); onChallenges(); }}
-          className="flex-1 game-card p-3 rounded-2xl flex items-center gap-2 hover:bg-secondary/50 transition-colors"
+          className="flex-1 game-card p-3 rounded-2xl flex items-center gap-2 hover:bg-secondary/50 transition-colors relative"
         >
           <Swords className="w-5 h-5 text-hard" />
           <span className="font-display font-bold text-sm">Challenges</span>
+          {pendingCount > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-bold animate-bounce-in">
+              {pendingCount}
+            </span>
+          )}
         </button>
       </div>
 
