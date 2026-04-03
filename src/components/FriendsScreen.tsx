@@ -93,20 +93,11 @@ export default function FriendsScreen({ onBack, onChallenge }: Props) {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  // Realtime subscription for instant updates
+  // Poll for updates every 5 seconds
   useEffect(() => {
     if (!user) return;
-    const channel = supabase
-      .channel('friends-realtime')
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'friends',
-      }, () => {
-        fetchData();
-      })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    const interval = setInterval(() => { fetchData(); }, 5000);
+    return () => clearInterval(interval);
   }, [user, fetchData]);
 
   const handleAddFriend = async () => {
