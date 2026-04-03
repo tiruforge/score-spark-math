@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { resetLocalStats, addCoins } from "@/lib/achievements";
 import type { User, Session } from "@supabase/supabase-js";
 
 interface UserProfile {
@@ -51,6 +52,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle();
 
     if (data && data.age !== null) {
+      // Sync coins from database to localStorage
+      resetLocalStats();
+      if (data.total_coins > 0) {
+        addCoins(data.total_coins);
+      }
       setProfile({
         userId: data.user_id,
         displayName: data.display_name,
@@ -164,6 +170,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     await supabase.auth.signOut();
+    resetLocalStats();
     setProfile(null);
     setIsOnboarded(false);
   };
