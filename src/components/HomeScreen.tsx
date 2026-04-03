@@ -19,6 +19,24 @@ interface Props {
 }
 
 export default function HomeScreen({ onStart, onScores, onSettings, onDailyChallenge, onAchievements, onFriends, onChallenges, userCode }: Props) {
+  const { user } = useAuth();
+  const [pendingCount, setPendingCount] = useState(0);
+
+  useEffect(() => {
+    if (!user) return;
+    const fetchCount = async () => {
+      const { count } = await supabase
+        .from("challenges")
+        .select("*", { count: "exact", head: true })
+        .eq("opponent_id", user.id)
+        .in("status", ["pending", "in_progress"]);
+      setPendingCount(count || 0);
+    };
+    fetchCount();
+    const interval = setInterval(fetchCount, 5000);
+    return () => clearInterval(interval);
+  }, [user]);
+
   const start = (d: Difficulty) => {
     playClick();
     onStart(d);
