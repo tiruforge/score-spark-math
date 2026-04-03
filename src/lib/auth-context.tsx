@@ -52,6 +52,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle();
 
     if (data && data.age !== null) {
+      // Sync coins from database to localStorage
+      resetLocalStats();
+      if (data.total_coins > 0) {
+        addCoins(data.total_coins);
+      }
       setProfile({
         userId: data.user_id,
         displayName: data.display_name,
