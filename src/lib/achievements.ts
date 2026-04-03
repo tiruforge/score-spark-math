@@ -121,3 +121,8 @@ export function addCoins(amount: number): number {
 export function getCoins(): number {
   return getStats().totalCoins;
 }
+
+export function resetLocalStats(): void {
+  localStorage.removeItem(STATS_KEY);
+  localStorage.removeItem(ACHIEVEMENTS_KEY);
+}
