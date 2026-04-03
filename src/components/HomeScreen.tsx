@@ -77,10 +77,15 @@ export default function HomeScreen({ onStart, onScores, onSettings, onDailyChall
         </button>
         <button
           onClick={() => { playClick(); onChallenges(); }}
-          className="flex-1 game-card p-3 rounded-2xl flex items-center gap-2 hover:bg-secondary/50 transition-colors"
+          className="flex-1 game-card p-3 rounded-2xl flex items-center gap-2 hover:bg-secondary/50 transition-colors relative"
         >
           <Swords className="w-5 h-5 text-hard" />
           <span className="font-display font-bold text-sm">Challenges</span>
+          {pendingCount > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-bold animate-bounce-in">
+              {pendingCount}
+            </span>
+          )}
         </button>
       </div>
 
