@@ -93,12 +93,6 @@ export default function FriendsScreen({ onBack, onChallenge }: Props) {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  // Poll for updates every 5 seconds
-  useEffect(() => {
-    if (!user) return;
-    const interval = setInterval(() => { fetchData(); }, 5000);
-    return () => clearInterval(interval);
-  }, [user, fetchData]);
 
   const handleAddFriend = async () => {
     if (!user || !friendCode.trim()) return;
