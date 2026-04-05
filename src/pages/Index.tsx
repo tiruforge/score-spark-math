@@ -13,12 +13,15 @@ import FriendsScreen from "@/components/FriendsScreen";
 import ChallengeScreen from "@/components/ChallengeScreen";
 import PendingChallengesScreen from "@/components/PendingChallengesScreen";
 import ChallengePlayScreen from "@/components/ChallengePlayScreen";
+import LevelsScreen from "@/components/LevelsScreen";
+import LevelPlayScreen from "@/components/LevelPlayScreen";
 import MathBackground from "@/components/MathBackground";
 import type { Difficulty } from "@/lib/game";
+import { TOTAL_LEVELS } from "@/lib/levels";
 import { updateStats, checkNewAchievements, addCoins, type Achievement } from "@/lib/achievements";
 import { useAuth } from "@/lib/auth-context";
 
-type Screen = "home" | "game" | "gameover" | "scores" | "settings" | "daily" | "achievements" | "onboarding" | "friends" | "challenge" | "pending-challenges" | "challenge-play";
+type Screen = "home" | "game" | "gameover" | "scores" | "settings" | "daily" | "achievements" | "onboarding" | "friends" | "challenge" | "pending-challenges" | "challenge-play" | "levels" | "level-play";
 type AuthScreen = "signup" | "login";
 
 export default function Index() {
@@ -30,6 +33,8 @@ export default function Index() {
   const [toastAchievements, setToastAchievements] = useState<Achievement[]>([]);
   const [challengeTarget, setChallengeTarget] = useState<{ userId: string; name: string }>({ userId: "", name: "" });
   const [challengePlayData, setChallengePlayData] = useState<{ id: string; questions: unknown; difficulty: string; challengerName: string } | null>(null);
+  const [levelsDifficulty, setLevelsDifficulty] = useState<Difficulty>("easy");
+  const [currentLevel, setCurrentLevel] = useState(1);
 
   // Show loading first to prevent flash of onboarding
   if (loading) {
@@ -86,6 +91,25 @@ export default function Index() {
     setScreen("challenge-play");
   };
 
+  const handleLevels = (d: Difficulty) => {
+    setLevelsDifficulty(d);
+    setScreen("levels");
+  };
+
+  const handlePlayLevel = (level: number) => {
+    setCurrentLevel(level);
+    setScreen("level-play");
+  };
+
+  const handleLevelComplete = () => {
+    if (currentLevel < TOTAL_LEVELS) {
+      setCurrentLevel(currentLevel + 1);
+      setScreen("level-play");
+    } else {
+      setScreen("levels");
+    }
+  };
+
   return (
     <div className="min-h-screen relative">
       <MathBackground />
@@ -98,6 +122,7 @@ export default function Index() {
           onAchievements={() => setScreen("achievements")}
           onFriends={() => setScreen("friends")}
           onChallenges={() => setScreen("pending-challenges")}
+          onLevels={handleLevels}
           userCode={profile?.userCode || ""}
         />
       )}
@@ -120,6 +145,12 @@ export default function Index() {
       )}
       {screen === "challenge-play" && challengePlayData && (
         <ChallengePlayScreen {...challengePlayData} onBack={() => setScreen("home")} />
+      )}
+      {screen === "levels" && (
+        <LevelsScreen difficulty={levelsDifficulty} onBack={() => setScreen("home")} onPlayLevel={handlePlayLevel} />
+      )}
+      {screen === "level-play" && (
+        <LevelPlayScreen difficulty={levelsDifficulty} level={currentLevel} onBack={() => setScreen("levels")} onComplete={handleLevelComplete} />
       )}
 
       {toastAchievements.length > 0 && (

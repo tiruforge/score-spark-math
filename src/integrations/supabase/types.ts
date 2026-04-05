@@ -83,6 +83,66 @@ export type Database = {
         }
         Relationships: []
       }
+      level_progress: {
+        Row: {
+          completed_at: string
+          created_at: string
+          difficulty: string
+          id: string
+          level_number: number
+          month_year: string
+          score: number
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          created_at?: string
+          difficulty?: string
+          id?: string
+          level_number?: number
+          month_year: string
+          score?: number
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          created_at?: string
+          difficulty?: string
+          id?: string
+          level_number?: number
+          month_year?: string
+          score?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      monthly_rewards: {
+        Row: {
+          claimed_at: string
+          difficulty: string
+          id: string
+          month_year: string
+          reward_coins: number
+          user_id: string
+        }
+        Insert: {
+          claimed_at?: string
+          difficulty: string
+          id?: string
+          month_year: string
+          reward_coins?: number
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string
+          difficulty?: string
+          id?: string
+          month_year?: string
+          reward_coins?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           age: number | null
