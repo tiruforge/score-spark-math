@@ -91,6 +91,25 @@ export default function Index() {
     setScreen("challenge-play");
   };
 
+  const handleLevels = (d: Difficulty) => {
+    setLevelsDifficulty(d);
+    setScreen("levels");
+  };
+
+  const handlePlayLevel = (level: number) => {
+    setCurrentLevel(level);
+    setScreen("level-play");
+  };
+
+  const handleLevelComplete = () => {
+    if (currentLevel < TOTAL_LEVELS) {
+      setCurrentLevel(currentLevel + 1);
+      setScreen("level-play");
+    } else {
+      setScreen("levels");
+    }
+  };
+
   return (
     <div className="min-h-screen relative">
       <MathBackground />
@@ -103,6 +122,7 @@ export default function Index() {
           onAchievements={() => setScreen("achievements")}
           onFriends={() => setScreen("friends")}
           onChallenges={() => setScreen("pending-challenges")}
+          onLevels={handleLevels}
           userCode={profile?.userCode || ""}
         />
       )}
