@@ -91,29 +91,36 @@ export default function HomeScreen({ onStart, onScores, onSettings, onDailyChall
       </div>
 
       <div className="flex flex-col gap-3 w-full max-w-xs animate-slide-up" style={{ animationDelay: "0.2s" }}>
-        <button onClick={() => start("easy")} className="btn-easy flex items-center gap-3 px-6 py-4 rounded-2xl text-xl transition-all duration-200">
-          <Zap className="w-7 h-7" />
-          <div className="text-left">
-            <div>Easy</div>
-            <div className="text-sm opacity-80 font-body font-normal">Add & Subtract</div>
-          </div>
-        </button>
-
-        <button onClick={() => start("medium")} className="btn-medium flex items-center gap-3 px-6 py-4 rounded-2xl text-xl transition-all duration-200">
-          <Brain className="w-7 h-7" />
-          <div className="text-left">
-            <div>Medium</div>
-            <div className="text-sm opacity-80 font-body font-normal">Multiply & Divide</div>
-          </div>
-        </button>
-
-        <button onClick={() => start("hard")} className="btn-hard flex items-center gap-3 px-6 py-4 rounded-2xl text-xl transition-all duration-200">
-          <Flame className="w-7 h-7" />
-          <div className="text-left">
-            <div>Hard</div>
-            <div className="text-sm opacity-80 font-body font-normal">Powers & Percentages</div>
-          </div>
-        </button>
+        {(["easy", "medium", "hard"] as Difficulty[]).map((d) => {
+          const icons = { easy: Zap, medium: Brain, hard: Flame };
+          const labels = { easy: "Easy", medium: "Medium", hard: "Hard" };
+          const subs = { easy: "Add & Subtract", medium: "Multiply & Divide", hard: "Powers & Percentages" };
+          const DIcon = icons[d];
+          return (
+            <div key={d} className={`btn-${d} flex items-center gap-3 px-6 py-4 rounded-2xl text-xl transition-all duration-200`}>
+              <DIcon className="w-7 h-7" />
+              <div className="text-left flex-1">
+                <div>{labels[d]}</div>
+                <div className="text-sm opacity-80 font-body font-normal">{subs[d]}</div>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => start(d)}
+                  className="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-xl text-sm font-display font-bold transition-colors"
+                >
+                  Play
+                </button>
+                <button
+                  onClick={() => { playClick(); onLevels(d); }}
+                  className="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-xl text-sm font-display font-bold transition-colors flex items-center gap-1"
+                >
+                  <Layers className="w-3.5 h-3.5" />
+                  Levels
+                </button>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <div className="flex gap-3 flex-wrap justify-center animate-slide-up" style={{ animationDelay: "0.4s" }}>
