@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Trophy, Settings, Zap, Brain, Flame, Calendar, Award, Coins, Users, Swords, Hash } from "lucide-react";
+import { Trophy, Settings, Zap, Brain, Flame, Calendar, Award, Coins, Users, Swords, Hash, Layers } from "lucide-react";
 import type { Difficulty } from "@/lib/game";
 import { playClick } from "@/lib/sounds";
 import { getDailyChallengeState } from "@/lib/daily-challenge";
