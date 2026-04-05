@@ -36,7 +36,7 @@ export default function GameOverScreen({ score, total, difficulty, onHome, onRet
           <Home className="w-5 h-5" /> Home
         </button>
         <button onClick={() => { playClick(); onRetry(); }} className="bg-primary text-primary-foreground flex items-center gap-2 px-6 py-3 rounded-xl hover:bg-primary/90 transition-colors font-display font-bold">
-          <RotateCcw className="w-5 h-5" /> Retry
+          <RotateCcw className="w-5 h-5" /> Next
         </button>
       </div>
     </div>
