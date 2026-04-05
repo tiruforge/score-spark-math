@@ -19,7 +19,7 @@ interface Props {
   userCode: string;
 }
 
-export default function HomeScreen({ onStart, onScores, onSettings, onDailyChallenge, onAchievements, onFriends, onChallenges, userCode }: Props) {
+export default function HomeScreen({ onStart, onScores, onSettings, onDailyChallenge, onAchievements, onFriends, onChallenges, onLevels, userCode }: Props) {
   const { user } = useAuth();
   const [pendingCount, setPendingCount] = useState(0);
 
