@@ -146,6 +146,12 @@ export default function Index() {
       {screen === "challenge-play" && challengePlayData && (
         <ChallengePlayScreen {...challengePlayData} onBack={() => setScreen("home")} />
       )}
+      {screen === "levels" && (
+        <LevelsScreen difficulty={levelsDifficulty} onBack={() => setScreen("home")} onPlayLevel={handlePlayLevel} />
+      )}
+      {screen === "level-play" && (
+        <LevelPlayScreen difficulty={levelsDifficulty} level={currentLevel} onBack={() => setScreen("levels")} onComplete={handleLevelComplete} />
+      )}
 
       {toastAchievements.length > 0 && (
         <AchievementToast achievements={toastAchievements} onDone={() => setToastAchievements([])} />
