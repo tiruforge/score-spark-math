@@ -15,6 +15,7 @@ interface Props {
   onAchievements: () => void;
   onFriends: () => void;
   onChallenges: () => void;
+  onLevels: (d: Difficulty) => void;
   userCode: string;
 }
 
