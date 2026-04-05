@@ -13,12 +13,15 @@ import FriendsScreen from "@/components/FriendsScreen";
 import ChallengeScreen from "@/components/ChallengeScreen";
 import PendingChallengesScreen from "@/components/PendingChallengesScreen";
 import ChallengePlayScreen from "@/components/ChallengePlayScreen";
+import LevelsScreen from "@/components/LevelsScreen";
+import LevelPlayScreen from "@/components/LevelPlayScreen";
 import MathBackground from "@/components/MathBackground";
 import type { Difficulty } from "@/lib/game";
+import { TOTAL_LEVELS } from "@/lib/levels";
 import { updateStats, checkNewAchievements, addCoins, type Achievement } from "@/lib/achievements";
 import { useAuth } from "@/lib/auth-context";
 
-type Screen = "home" | "game" | "gameover" | "scores" | "settings" | "daily" | "achievements" | "onboarding" | "friends" | "challenge" | "pending-challenges" | "challenge-play";
+type Screen = "home" | "game" | "gameover" | "scores" | "settings" | "daily" | "achievements" | "onboarding" | "friends" | "challenge" | "pending-challenges" | "challenge-play" | "levels" | "level-play";
 type AuthScreen = "signup" | "login";
 
 export default function Index() {
