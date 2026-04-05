@@ -33,6 +33,8 @@ export default function Index() {
   const [toastAchievements, setToastAchievements] = useState<Achievement[]>([]);
   const [challengeTarget, setChallengeTarget] = useState<{ userId: string; name: string }>({ userId: "", name: "" });
   const [challengePlayData, setChallengePlayData] = useState<{ id: string; questions: unknown; difficulty: string; challengerName: string } | null>(null);
+  const [levelsDifficulty, setLevelsDifficulty] = useState<Difficulty>("easy");
+  const [currentLevel, setCurrentLevel] = useState(1);
 
   // Show loading first to prevent flash of onboarding
   if (loading) {
