@@ -150,7 +150,7 @@ export default function Index() {
         <LevelsScreen difficulty={levelsDifficulty} onBack={() => setScreen("home")} onPlayLevel={handlePlayLevel} />
       )}
       {screen === "level-play" && (
-        <LevelPlayScreen difficulty={levelsDifficulty} level={currentLevel} onBack={() => setScreen("levels")} onComplete={handleLevelComplete} />
+        <LevelPlayScreen key={`${levelsDifficulty}-${currentLevel}`} difficulty={levelsDifficulty} level={currentLevel} onBack={() => setScreen("levels")} onComplete={handleLevelComplete} />
       )}
 
       {toastAchievements.length > 0 && (
