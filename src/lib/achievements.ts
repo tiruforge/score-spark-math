@@ -115,7 +115,18 @@ export function addCoins(amount: number): number {
   const stats = getStats();
   stats.totalCoins += amount;
   localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+  // Sync to database via secure RPC
+  syncCoinsToDb(amount);
   return stats.totalCoins;
+}
+
+async function syncCoinsToDb(amount: number): Promise<void> {
+  try {
+    const { supabase } = await import("@/integrations/supabase/client");
+    await supabase.rpc("add_user_coins", { p_amount: amount });
+  } catch (e) {
+    console.error("Failed to sync coins to DB:", e);
+  }
 }
 
 export function getCoins(): number {

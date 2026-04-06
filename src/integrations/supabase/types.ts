@@ -187,6 +187,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_user_coins: { Args: { p_amount: number }; Returns: undefined }
       submit_challenge_score: {
         Args: { p_challenge_id: string; p_score: number }
         Returns: undefined
