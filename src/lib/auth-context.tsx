@@ -52,10 +52,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle();
 
     if (data && data.age !== null) {
-      // Sync coins from database to localStorage
+      // Sync coins from database to localStorage (without triggering DB sync back)
       resetLocalStats();
       if (data.total_coins > 0) {
-        addCoins(data.total_coins);
+        // Directly set localStorage coins without calling addCoins (which would sync back to DB)
+        const stats = JSON.parse(localStorage.getItem("mathmatch_stats") || "{}");
+        stats.totalCoins = data.total_coins;
+        localStorage.setItem("mathmatch_stats", JSON.stringify(stats));
       }
       setProfile({
         userId: data.user_id,
