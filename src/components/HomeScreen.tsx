@@ -95,9 +95,10 @@ export default function HomeScreen({ onStart, onScores, onSettings, onDailyChall
           const icons = { easy: Zap, medium: Brain, hard: Flame };
           const labels = { easy: "Easy", medium: "Medium", hard: "Hard" };
           const subs = { easy: "Add & Subtract", medium: "Multiply & Divide", hard: "Powers & Percentages" };
+          const btnClass: Record<Difficulty, string> = { easy: "btn-easy", medium: "btn-medium", hard: "btn-hard" };
           const DIcon = icons[d];
           return (
-            <div key={d} className={`btn-${d} flex items-center gap-3 px-6 py-4 rounded-2xl text-xl transition-all duration-200`}>
+            <div key={d} className={`${btnClass[d]} flex items-center gap-3 px-6 py-4 rounded-2xl text-xl transition-all duration-200`}>
               <DIcon className="w-7 h-7" />
               <div className="text-left flex-1">
                 <div>{labels[d]}</div>
