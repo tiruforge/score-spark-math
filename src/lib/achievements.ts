@@ -29,24 +29,17 @@ export interface UnlockedAchievement {
 }
 
 export const ACHIEVEMENTS: Achievement[] = [
-  // Skill
   { id: "first_win", name: "First Victory", description: "Complete your first game", icon: "🏆", category: "skill", requirement: 1, statKey: "totalGamesPlayed" },
   { id: "ten_games", name: "Getting Started", description: "Play 10 games", icon: "🎮", category: "skill", requirement: 10, statKey: "totalGamesPlayed" },
   { id: "fifty_games", name: "Dedicated Player", description: "Play 50 games", icon: "🎯", category: "skill", requirement: 50, statKey: "totalGamesPlayed" },
   { id: "hundred_correct", name: "Century", description: "Get 100 correct answers", icon: "💯", category: "skill", requirement: 100, statKey: "totalCorrectAnswers" },
-
-  // Streak
   { id: "streak_5", name: "On Fire", description: "Get a 5-answer streak", icon: "🔥", category: "streak", requirement: 5, statKey: "highestStreak" },
   { id: "streak_10", name: "Unstoppable", description: "Get a 10-answer streak", icon: "⚡", category: "streak", requirement: 10, statKey: "highestStreak" },
-
-  // Mastery
   { id: "perfect_1", name: "Perfect Round", description: "Get a perfect score", icon: "⭐", category: "mastery", requirement: 1, statKey: "totalPerfectRounds" },
   { id: "perfect_5", name: "Perfectionist", description: "Get 5 perfect scores", icon: "🌟", category: "mastery", requirement: 5, statKey: "totalPerfectRounds" },
   { id: "easy_master", name: "Easy Master", description: "Complete 10 easy games", icon: "🟢", category: "mastery", requirement: 10, statKey: "easyGamesCompleted" },
   { id: "medium_master", name: "Medium Master", description: "Complete 10 medium games", icon: "🟣", category: "mastery", requirement: 10, statKey: "mediumGamesCompleted" },
   { id: "hard_master", name: "Hard Master", description: "Complete 10 hard games", icon: "🟠", category: "mastery", requirement: 10, statKey: "hardGamesCompleted" },
-
-  // Dedication
   { id: "daily_1", name: "Daily Warrior", description: "Complete 1 daily challenge", icon: "📅", category: "dedication", requirement: 1, statKey: "dailyChallengesCompleted" },
   { id: "daily_7", name: "Weekly Champion", description: "Complete 7 daily challenges", icon: "🗓️", category: "dedication", requirement: 7, statKey: "dailyChallengesCompleted" },
   { id: "rich", name: "Coin Collector", description: "Earn 500 coins", icon: "💰", category: "dedication", requirement: 500, statKey: "totalCoins" },
@@ -113,20 +106,9 @@ export function checkNewAchievements(stats: PlayerStats): Achievement[] {
 
 export function addCoins(amount: number): number {
   const stats = getStats();
-  stats.totalCoins += amount;
+  stats.totalCoins = Math.max(0, stats.totalCoins + amount);
   localStorage.setItem(STATS_KEY, JSON.stringify(stats));
-  // Sync to database via secure RPC
-  syncCoinsToDb(amount);
   return stats.totalCoins;
-}
-
-async function syncCoinsToDb(amount: number): Promise<void> {
-  try {
-    const { supabase } = await import("@/integrations/supabase/client");
-    await supabase.rpc("add_user_coins", { p_amount: amount });
-  } catch (e) {
-    console.error("Failed to sync coins to DB:", e);
-  }
 }
 
 export function getCoins(): number {

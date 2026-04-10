@@ -1,11 +1,9 @@
-import { useState, useEffect } from "react";
-import { Trophy, Settings, Zap, Brain, Flame, Calendar, Award, Coins, Users, Swords, Hash, Layers } from "lucide-react";
+import { useState } from "react";
+import { Trophy, Settings, Zap, Brain, Flame, Calendar, Award, Coins, Layers } from "lucide-react";
 import type { Difficulty } from "@/lib/game";
 import { playClick } from "@/lib/sounds";
 import { getDailyChallengeState } from "@/lib/daily-challenge";
 import { getCoins } from "@/lib/achievements";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/lib/auth-context";
 
 interface Props {
   onStart: (d: Difficulty) => void;
@@ -13,31 +11,10 @@ interface Props {
   onSettings: () => void;
   onDailyChallenge: () => void;
   onAchievements: () => void;
-  onFriends: () => void;
-  onChallenges: () => void;
   onLevels: (d: Difficulty) => void;
-  userCode: string;
 }
 
-export default function HomeScreen({ onStart, onScores, onSettings, onDailyChallenge, onAchievements, onFriends, onChallenges, onLevels, userCode }: Props) {
-  const { user } = useAuth();
-  const [pendingCount, setPendingCount] = useState(0);
-
-  useEffect(() => {
-    if (!user) return;
-    const fetchCount = async () => {
-      const { count } = await supabase
-        .from("challenges")
-        .select("*", { count: "exact", head: true })
-        .eq("opponent_id", user.id)
-        .in("status", ["pending", "in_progress"]);
-      setPendingCount(count || 0);
-    };
-    fetchCount();
-    const interval = setInterval(fetchCount, 5000);
-    return () => clearInterval(interval);
-  }, [user]);
-
+export default function HomeScreen({ onStart, onScores, onSettings, onDailyChallenge, onAchievements, onLevels }: Props) {
   const start = (d: Difficulty) => {
     playClick();
     onStart(d);
@@ -58,34 +35,19 @@ export default function HomeScreen({ onStart, onScores, onSettings, onDailyChall
             <Coins className="w-4 h-4 text-hard" />
             <span className="font-display font-bold text-hard">{coins}</span>
           </div>
-          {userCode && (
-            <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10">
-              <Hash className="w-3 h-3 text-primary" />
-              <span className="font-display text-xs font-bold text-primary">{userCode}</span>
-            </div>
-          )}
         </div>
       </div>
 
-      {/* Friends & Challenges Buttons */}
-      <div className="flex gap-3 w-full max-w-xs animate-slide-up" style={{ animationDelay: "0.15s" }}>
+      {/* Daily Challenge */}
+      <div className="w-full max-w-xs animate-slide-up" style={{ animationDelay: "0.15s" }}>
         <button
-          onClick={() => { playClick(); onFriends(); }}
-          className="flex-1 game-card p-3 rounded-2xl flex items-center gap-2 hover:bg-secondary/50 transition-colors"
+          onClick={() => { playClick(); onDailyChallenge(); }}
+          className="w-full game-card p-3 rounded-2xl flex items-center gap-2 hover:bg-secondary/50 transition-colors"
         >
-          <Users className="w-5 h-5 text-primary" />
-          <span className="font-display font-bold text-sm">Friends</span>
-        </button>
-        <button
-          onClick={() => { playClick(); onChallenges(); }}
-          className="flex-1 game-card p-3 rounded-2xl flex items-center gap-2 hover:bg-secondary/50 transition-colors relative"
-        >
-          <Swords className="w-5 h-5 text-hard" />
-          <span className="font-display font-bold text-sm">Challenges</span>
-          {pendingCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-bold animate-bounce-in">
-              {pendingCount}
-            </span>
+          <Calendar className="w-5 h-5 text-primary" />
+          <span className="font-display font-bold text-sm">Daily Challenge</span>
+          {dailyState.completed && (
+            <span className="ml-auto text-xs text-success font-bold">✓ Done</span>
           )}
         </button>
       </div>

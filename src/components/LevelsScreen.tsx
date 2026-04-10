@@ -1,16 +1,25 @@
 import { useState, useEffect } from "react";
-import { ArrowLeft, Lock, CheckCircle, Star, Gift, Zap, Brain, Flame } from "lucide-react";
+import { ArrowLeft, Lock, CheckCircle, Star, Zap, Brain, Flame } from "lucide-react";
 import { playClick } from "@/lib/sounds";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/lib/auth-context";
-import { TOTAL_LEVELS, getCurrentMonthYear, MONTHLY_COMPLETION_BONUS, getLevelConfig } from "@/lib/levels";
+import { TOTAL_LEVELS, getCurrentMonthYear, getLevelConfig } from "@/lib/levels";
 import type { Difficulty } from "@/lib/game";
-import { addCoins } from "@/lib/achievements";
 
 interface Props {
   difficulty: Difficulty;
   onBack: () => void;
   onPlayLevel: (level: number) => void;
+}
+
+const LEVEL_PROGRESS_KEY = "mathmatch_level_progress";
+
+function getCompletedLevels(difficulty: Difficulty, monthYear: string): Set<number> {
+  try {
+    const data = JSON.parse(localStorage.getItem(LEVEL_PROGRESS_KEY) || "{}");
+    const key = `${difficulty}_${monthYear}`;
+    return new Set(data[key] || []);
+  } catch {
+    return new Set();
+  }
 }
 
 const diffLabel: Record<Difficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
@@ -22,73 +31,17 @@ const diffColor: Record<Difficulty, string> = {
 };
 
 export default function LevelsScreen({ difficulty, onBack, onPlayLevel }: Props) {
-  const { user } = useAuth();
-  const [completedLevels, setCompletedLevels] = useState<Set<number>>(new Set());
-  const [rewardClaimed, setRewardClaimed] = useState(false);
-  const [loading, setLoading] = useState(true);
   const monthYear = getCurrentMonthYear();
+  const [completedLevels, setCompletedLevels] = useState<Set<number>>(() => getCompletedLevels(difficulty, monthYear));
   const Icon = diffIcon[difficulty];
-
-  useEffect(() => {
-    if (!user) return;
-    const fetchProgress = async () => {
-      const { data } = await supabase
-        .from("level_progress")
-        .select("level_number")
-        .eq("user_id", user.id)
-        .eq("difficulty", difficulty)
-        .eq("month_year", monthYear);
-
-      if (data) {
-        setCompletedLevels(new Set(data.map((d: { level_number: number }) => d.level_number)));
-      }
-
-      const { data: rewardData } = await supabase
-        .from("monthly_rewards")
-        .select("id")
-        .eq("user_id", user.id)
-        .eq("difficulty", difficulty)
-        .eq("month_year", monthYear)
-        .maybeSingle();
-
-      setRewardClaimed(!!rewardData);
-      setLoading(false);
-    };
-    fetchProgress();
-  }, [user, difficulty, monthYear]);
-
-  const allCompleted = completedLevels.size >= TOTAL_LEVELS;
-
-  const claimReward = async () => {
-    if (!user || rewardClaimed || !allCompleted) return;
-    const bonus = MONTHLY_COMPLETION_BONUS[difficulty];
-    await supabase.from("monthly_rewards").insert({
-      user_id: user.id,
-      difficulty,
-      month_year: monthYear,
-      reward_coins: bonus,
-    });
-    addCoins(bonus);
-    setRewardClaimed(true);
-    playClick();
-  };
 
   const isUnlocked = (level: number) => {
     if (level === 1) return true;
     return completedLevels.has(level - 1);
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <p className="text-muted-foreground">Loading levels...</p>
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col min-h-screen px-4 py-6 max-w-md mx-auto">
-      {/* Header */}
       <div className="flex items-center gap-3 mb-4">
         <button onClick={() => { playClick(); onBack(); }} className="p-2 rounded-xl hover:bg-secondary transition-colors">
           <ArrowLeft className="w-5 h-5" />
@@ -97,7 +50,6 @@ export default function LevelsScreen({ difficulty, onBack, onPlayLevel }: Props)
         <h1 className="font-display font-bold text-xl">{diffLabel[difficulty]} Levels</h1>
       </div>
 
-      {/* Month & Progress */}
       <div className="game-card p-4 rounded-2xl mb-4 text-center">
         <p className="text-sm text-muted-foreground">
           {new Date().toLocaleString("default", { month: "long", year: "numeric" })}
@@ -113,28 +65,6 @@ export default function LevelsScreen({ difficulty, onBack, onPlayLevel }: Props)
         </div>
       </div>
 
-      {/* Completion Reward */}
-      {allCompleted && !rewardClaimed && (
-        <button
-          onClick={claimReward}
-          className="game-card p-4 rounded-2xl mb-4 flex items-center gap-3 border-2 border-primary animate-bounce-in"
-        >
-          <Gift className="w-8 h-8 text-primary" />
-          <div className="text-left">
-            <p className="font-display font-bold">All Levels Complete! 🎉</p>
-            <p className="text-sm text-muted-foreground">
-              Claim {MONTHLY_COMPLETION_BONUS[difficulty]} bonus coins!
-            </p>
-          </div>
-        </button>
-      )}
-      {allCompleted && rewardClaimed && (
-        <div className="game-card p-3 rounded-2xl mb-4 text-center text-muted-foreground text-sm">
-          ✅ Monthly bonus claimed! Come back next month for new levels.
-        </div>
-      )}
-
-      {/* Levels Grid */}
       <div className="grid grid-cols-5 gap-2 flex-1 content-start">
         {Array.from({ length: TOTAL_LEVELS }, (_, i) => i + 1).map((level) => {
           const completed = completedLevels.has(level);
