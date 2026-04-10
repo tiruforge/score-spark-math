@@ -1,12 +1,26 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { ArrowLeft, Heart, Star, Timer, Trophy } from "lucide-react";
+import { ArrowLeft, Heart, Star, Timer } from "lucide-react";
 import { generateLevelQuestion, getLevelConfig } from "@/lib/levels";
 import { getSettings, type Difficulty, type Question } from "@/lib/game";
 import { playCorrect, playWrong, playClick } from "@/lib/sounds";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/lib/auth-context";
 import { addCoins } from "@/lib/achievements";
 import { getCurrentMonthYear } from "@/lib/levels";
+
+const LEVEL_PROGRESS_KEY = "mathmatch_level_progress";
+
+function saveLevelProgress(difficulty: Difficulty, level: number, score: number) {
+  const monthYear = getCurrentMonthYear();
+  const key = `${difficulty}_${monthYear}`;
+  try {
+    const data = JSON.parse(localStorage.getItem(LEVEL_PROGRESS_KEY) || "{}");
+    if (!data[key]) data[key] = [];
+    if (!data[key].includes(level)) data[key].push(level);
+    localStorage.setItem(LEVEL_PROGRESS_KEY, JSON.stringify(data));
+  } catch {
+    const data: Record<string, number[]> = { [key]: [level] };
+    localStorage.setItem(LEVEL_PROGRESS_KEY, JSON.stringify(data));
+  }
+}
 
 interface Props {
   difficulty: Difficulty;
@@ -22,7 +36,6 @@ const diffColor: Record<Difficulty, string> = {
 };
 
 export default function LevelPlayScreen({ difficulty, level, onBack, onComplete }: Props) {
-  const { user } = useAuth();
   const settings = getSettings();
   const config = getLevelConfig(difficulty, level);
 
@@ -37,26 +50,16 @@ export default function LevelPlayScreen({ difficulty, level, onBack, onComplete 
   const [passed, setPassed] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
 
-  const finishGame = useCallback(async (finalScore: number) => {
-    const didPass = finalScore >= Math.ceil(config.questionsCount * 0.6); // 60% to pass
+  const finishGame = useCallback((finalScore: number) => {
+    const didPass = finalScore >= Math.ceil(config.questionsCount * 0.6);
     setPassed(didPass);
     setFinished(true);
 
-    if (didPass && user) {
-      const monthYear = getCurrentMonthYear();
-      // Save progress
-      await supabase.from("level_progress").upsert({
-        user_id: user.id,
-        difficulty,
-        level_number: level,
-        score: finalScore,
-        month_year: monthYear,
-      }, { onConflict: "user_id,difficulty,level_number,month_year" });
-
-      // Award coins
+    if (didPass) {
+      saveLevelProgress(difficulty, level, finalScore);
       addCoins(config.coinsReward);
     }
-  }, [config, difficulty, level, user]);
+  }, [config, difficulty, level]);
 
   const nextQuestion = useCallback(() => {
     if (qNum >= config.questionsCount || lives <= 0) {
@@ -70,7 +73,6 @@ export default function LevelPlayScreen({ difficulty, level, onBack, onComplete 
     setAnswerState(null);
   }, [qNum, config, lives, score, difficulty, finishGame]);
 
-  // Timer
   useEffect(() => {
     if (answerState || finished) return;
     timerRef.current = setInterval(() => {
@@ -182,7 +184,6 @@ export default function LevelPlayScreen({ difficulty, level, onBack, onComplete 
 
   return (
     <div className="flex flex-col min-h-screen px-4 py-6 max-w-md mx-auto">
-      {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <button onClick={onBack} className="p-2 rounded-xl hover:bg-secondary transition-colors">
           <ArrowLeft className="w-5 h-5" />
@@ -197,7 +198,6 @@ export default function LevelPlayScreen({ difficulty, level, onBack, onComplete 
         </div>
       </div>
 
-      {/* Progress */}
       <div className="flex items-center gap-3 mb-2">
         <span className="text-sm text-muted-foreground font-display">{qNum}/{config.questionsCount}</span>
         <div className="flex-1 h-2 bg-secondary rounded-full overflow-hidden">
@@ -209,12 +209,10 @@ export default function LevelPlayScreen({ difficulty, level, onBack, onComplete 
         </div>
       </div>
 
-      {/* Timer bar */}
       <div className="h-1.5 bg-secondary rounded-full overflow-hidden mb-8">
         <div className={`h-full rounded-full transition-all duration-1000 linear ${timerUrgent ? "bg-destructive" : "bg-success"}`} style={{ width: `${timerPercent}%` }} />
       </div>
 
-      {/* Timer number */}
       <div className="text-center mb-6">
         <span className={`font-display text-3xl font-bold ${timerUrgent ? "text-destructive animate-countdown-pulse" : "text-muted-foreground"}`}>
           <Timer className="w-6 h-6 inline-block mr-1 mb-1" />
@@ -222,13 +220,11 @@ export default function LevelPlayScreen({ difficulty, level, onBack, onComplete 
         </span>
       </div>
 
-      {/* Question */}
       <div className="game-card p-8 text-center mb-8 animate-bounce-in" key={qNum}>
         <p className="font-display text-4xl font-bold">{question.text}</p>
         <p className="text-muted-foreground mt-2 text-sm">Score 60% to pass</p>
       </div>
 
-      {/* Answers */}
       <div className="grid grid-cols-2 gap-3 flex-1 content-start">
         {question.options.map((opt, i) => {
           let cls = "btn-answer";
