@@ -1,24 +1,46 @@
 {
-  "background_color": "rgb(43, 82, 212)",
-  "description": "A fun math game with Easy, Medium and Hard modes",
+  "name": "MathMatch - Fun Math Game for Kids",
+  "short_name": "MathMatch",
+  "description": "A fun educational math game with Easy, Medium and Hard modes. Practice Addition, Subtraction, Multiplication, Division, Powers and Percentages!",
   "dir": "ltr",
   "display": "standalone",
-  "name": "mathmatch",
   "orientation": "any",
   "scope": "/",
-  "short_name": "mathmatch",
   "start_url": "/",
-  "theme_color": "rgb(184, 37, 148)",
+  "background_color": "#2B52D4",
+  "theme_color": "#B82594",
+  "categories": ["education", "games"],
+  "lang": "en",
   "icons": [
+    {
+      "src": "/icon-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-144.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "id": "com.mathmatch.game"
