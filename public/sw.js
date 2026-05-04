@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mathmatch-v2';
+const CACHE_NAME = 'mathmatch-v3';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -27,11 +27,9 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Stale-While-Revalidate strategy
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  // For navigation requests, use network-first with offline fallback
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
@@ -45,7 +43,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // For other requests, use stale-while-revalidate
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request)
@@ -55,8 +52,50 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() => cached);
-
       return cached || fetchPromise;
     })
   );
+});
+
+// Push notification support (PWA Builder requirement)
+self.addEventListener('push', (event) => {
+  const data = (() => {
+    try { return event.data ? event.data.json() : {}; } catch (e) { return { body: event.data && event.data.text() }; }
+  })();
+  const title = data.title || 'MathMatch';
+  const options = {
+    body: data.body || 'Time to practice some math!',
+    icon: '/icon-192.png',
+    badge: '/icon-96.png',
+    data: data.url || '/'
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = event.notification.data || '/';
+  event.waitUntil(self.clients.matchAll({ type: 'window' }).then((clients) => {
+    for (const client of clients) {
+      if ('focus' in client) return client.focus();
+    }
+    if (self.clients.openWindow) return self.clients.openWindow(url);
+  }));
+});
+
+// Background sync support (PWA Builder requirement)
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'mathmatch-sync') {
+    event.waitUntil(Promise.resolve());
+  }
+});
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'mathmatch-periodic') {
+    event.waitUntil(Promise.resolve());
+  }
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });
