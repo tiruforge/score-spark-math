@@ -20,7 +20,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      add_user_coins: { Args: { p_amount: number }; Returns: undefined }
+      [_ in never]: never
     }
     Enums: {
       [_ in never]: never
