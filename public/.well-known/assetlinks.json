@@ -2,7 +2,7 @@
   "relation": ["delegate_permission/common.handle_all_urls"],
   "target": {
     "namespace": "android_app",
-    "package_name": "com.tiruforge.mathmatch2",
+    "package_name": "com.tirumalarao.mathmatch2",
     "sha256_cert_fingerprints":
     ["1A:57:25:5A:F3:45:E2:E0:6B:D7:BE:DD:12:50:2E:C4:45:23:69:FB:DB:DD:2E:C2:46:71:C9:48:16:F5:C5:D1"]
   }
