@@ -1,4 +1,4 @@
-import { generateQuestion, type Question, type Difficulty } from "./game";
+import { generateQuestionWith, seededRng, type Question, type Difficulty } from "./game";
 
 const DAILY_KEY = "mathmatch_daily";
 
@@ -16,14 +16,6 @@ function getTodayStr(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function seededRandom(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807 + 0) % 2147483647;
-    return s / 2147483647;
-  };
-}
-
 function dateSeed(dateStr: string): number {
   let hash = 0;
   for (let i = 0; i < dateStr.length; i++) {
@@ -34,9 +26,18 @@ function dateSeed(dateStr: string): number {
 
 export function getDailyQuestions(): { questions: Question[]; difficulty: Difficulty[] } {
   const difficulties: Difficulty[] = ["easy", "easy", "medium", "medium", "hard"];
-
-  const questions: Question[] = difficulties.map(d => generateQuestion(d));
-
+  const rng = seededRng(dateSeed(getTodayStr()));
+  const used = new Set<string>();
+  const questions: Question[] = difficulties.map(d => {
+    let q: Question;
+    let attempts = 0;
+    do {
+      q = generateQuestionWith(d, rng);
+      attempts++;
+    } while (used.has(q.text) && attempts < 50);
+    used.add(q.text);
+    return q;
+  });
   return { questions, difficulty: difficulties };
 }
 

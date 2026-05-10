@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { ArrowLeft, Heart, Star, Timer } from "lucide-react";
-import { generateQuestion, getTimerDuration, saveScore, getSettings, type Difficulty, type Question } from "@/lib/game";
+import { generateQuestion, getTimerDuration, saveScore, getSettings, resetRecentHistory, type Difficulty, type Question } from "@/lib/game";
 import { playCorrect, playWrong } from "@/lib/sounds";
 
 interface Props {
@@ -21,7 +21,7 @@ export default function GameScreen({ difficulty, onBack, onGameOver }: Props) {
   const totalQ = settings.questionsPerRound;
   const timerDuration = getTimerDuration(difficulty);
 
-  const [question, setQuestion] = useState<Question>(() => generateQuestion(difficulty));
+  const [question, setQuestion] = useState<Question>(() => { resetRecentHistory(); return generateQuestion(difficulty); });
   const [qNum, setQNum] = useState(1);
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);

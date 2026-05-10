@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { ArrowLeft, Heart, Star, Timer } from "lucide-react";
-import { generateLevelQuestion, getLevelConfig } from "@/lib/levels";
+import { generateLevelQuestion, getLevelConfig, resetLevelHistory } from "@/lib/levels";
 import { getSettings, type Difficulty, type Question } from "@/lib/game";
 import { playCorrect, playWrong, playClick } from "@/lib/sounds";
 import { addCoins } from "@/lib/achievements";
@@ -39,7 +39,7 @@ export default function LevelPlayScreen({ difficulty, level, onBack, onComplete 
   const settings = getSettings();
   const config = getLevelConfig(difficulty, level);
 
-  const [question, setQuestion] = useState<Question>(() => generateLevelQuestion(difficulty, config));
+  const [question, setQuestion] = useState<Question>(() => { resetLevelHistory(); return generateLevelQuestion(difficulty, config); });
   const [qNum, setQNum] = useState(1);
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
@@ -167,6 +167,7 @@ export default function LevelPlayScreen({ difficulty, level, onBack, onComplete 
                 setSelected(null);
                 setAnswerState(null);
                 setFinished(false);
+                resetLevelHistory();
                 setQuestion(generateLevelQuestion(difficulty, config));
               }}
               className="bg-primary text-primary-foreground px-6 py-3 rounded-2xl font-display font-bold"
