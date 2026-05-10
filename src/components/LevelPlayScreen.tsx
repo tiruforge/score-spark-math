@@ -39,7 +39,7 @@ export default function LevelPlayScreen({ difficulty, level, onBack, onComplete 
   const settings = getSettings();
   const config = getLevelConfig(difficulty, level);
 
-  const [question, setQuestion] = useState<Question>(() => generateLevelQuestion(difficulty, config));
+  const [question, setQuestion] = useState<Question>(() => { resetLevelHistory(); return generateLevelQuestion(difficulty, config); });
   const [qNum, setQNum] = useState(1);
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
