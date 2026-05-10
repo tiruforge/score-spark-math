@@ -81,7 +81,14 @@ function makeQ(text: string, answer: number): Question {
   return { text, answer, options: generateOptions(answer) };
 }
 
-export function generateLevelQuestion(difficulty: Difficulty, config: LevelConfig): Question {
+const HISTORY_LIMIT = 30;
+let levelHistory: string[] = [];
+
+export function resetLevelHistory() {
+  levelHistory = [];
+}
+
+function genOnce(difficulty: Difficulty, config: LevelConfig): Question {
   const { min, max } = config.numberRange;
 
   if (difficulty === "easy") {
@@ -101,19 +108,31 @@ export function generateLevelQuestion(difficulty: Difficulty, config: LevelConfi
       const b = rand(min, max);
       return makeQ(`${a} × ${b}`, a * b);
     }
-    const b2 = rand(min, max);
-    const answer = rand(min, max);
+    const b2 = rand(2, 12);
+    const answer = rand(2, 20);
     return makeQ(`${b2 * answer} ÷ ${b2}`, answer);
   }
 
   // Hard
   const isPower = Math.random() > 0.5;
   if (isPower) {
-    const base = rand(min, Math.min(max, 12));
+    const base = rand(2, 9);
     const exp = rand(2, 3);
     return makeQ(`${base}^${exp}`, Math.pow(base, exp));
   }
   const percent = [10, 20, 25, 50, 75][rand(0, 4)];
-  const num = rand(2, Math.min(max, 30)) * 10;
-  return makeQ(`${percent}% of ${num}`, (percent / 100) * num);
+  const num = [20, 40, 60, 80, 100, 120, 150, 200][rand(0, 7)];
+  return makeQ(`${percent}% of ${num}`, (percent * num) / 100);
+}
+
+export function generateLevelQuestion(difficulty: Difficulty, config: LevelConfig): Question {
+  let q: Question;
+  let attempts = 0;
+  do {
+    q = genOnce(difficulty, config);
+    attempts++;
+  } while (levelHistory.includes(q.text) && attempts < 50);
+  levelHistory.push(q.text);
+  if (levelHistory.length > HISTORY_LIMIT) levelHistory.shift();
+  return q;
 }
