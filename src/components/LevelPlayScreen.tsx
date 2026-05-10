@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { ArrowLeft, Heart, Star, Timer } from "lucide-react";
-import { generateLevelQuestion, getLevelConfig } from "@/lib/levels";
+import { generateLevelQuestion, getLevelConfig, resetLevelHistory } from "@/lib/levels";
 import { getSettings, type Difficulty, type Question } from "@/lib/game";
 import { playCorrect, playWrong, playClick } from "@/lib/sounds";
 import { addCoins } from "@/lib/achievements";
