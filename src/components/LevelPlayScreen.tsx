@@ -167,6 +167,7 @@ export default function LevelPlayScreen({ difficulty, level, onBack, onComplete 
                 setSelected(null);
                 setAnswerState(null);
                 setFinished(false);
+                resetLevelHistory();
                 setQuestion(generateLevelQuestion(difficulty, config));
               }}
               className="bg-primary text-primary-foreground px-6 py-3 rounded-2xl font-display font-bold"
