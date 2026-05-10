@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { ArrowLeft, Heart, Star, Timer } from "lucide-react";
-import { generateQuestion, getTimerDuration, saveScore, getSettings, type Difficulty, type Question } from "@/lib/game";
+import { generateQuestion, getTimerDuration, saveScore, getSettings, resetRecentHistory, type Difficulty, type Question } from "@/lib/game";
 import { playCorrect, playWrong } from "@/lib/sounds";
 
 interface Props {
