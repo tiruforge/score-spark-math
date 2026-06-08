@@ -25,6 +25,7 @@ export default function Index() {
   const [toastAchievements, setToastAchievements] = useState<Achievement[]>([]);
   const [levelsDifficulty, setLevelsDifficulty] = useState<Difficulty>("easy");
   const [currentLevel, setCurrentLevel] = useState(1);
+  const [currentStage, setCurrentStage] = useState(1);
 
   const startGame = (d: Difficulty) => {
     setDifficulty(d);
