@@ -104,45 +104,29 @@ export default function LevelsScreen({ difficulty, onBack, onPlayLevel }: Props)
         </div>
       </div>
 
-      <div className="grid grid-cols-5 gap-2 flex-1 content-start">
-        {Array.from({ length: TOTAL_LEVELS }, (_, i) => i + 1).map((level) => {
-          const completed = completedLevels.has(level);
-          const unlocked = isUnlocked(level);
-          const config = getLevelConfig(difficulty, level);
+      <div className="flex-1 overflow-y-auto">
+        <div className="mb-2 flex items-center gap-2">
+          <span className="text-xs font-display font-bold uppercase tracking-wider text-muted-foreground">Tier 1 · Two numbers</span>
+          <div className="flex-1 h-px bg-border" />
+        </div>
+        <div className="grid grid-cols-5 gap-2 mb-6">
+          {tier1Levels.map(renderLevel)}
+        </div>
 
-          return (
-            <button
-              key={level}
-              onClick={() => {
-                if (!unlocked) return;
-                playClick();
-                onPlayLevel(level);
-              }}
-              disabled={!unlocked}
-              className={`relative aspect-square rounded-xl flex flex-col items-center justify-center text-sm font-display font-bold transition-all duration-200 ${
-                completed
-                  ? "bg-primary text-primary-foreground shadow-lg"
-                  : unlocked
-                  ? "game-card hover:scale-105 hover:shadow-md cursor-pointer"
-                  : "bg-muted/50 text-muted-foreground/40 cursor-not-allowed"
-              }`}
-              title={unlocked ? `Level ${level}: ${config.questionsCount}Q, ${config.timerDuration}s` : "Complete previous level to unlock"}
-            >
-              {completed ? (
-                <CheckCircle className="w-5 h-5" />
-              ) : unlocked ? (
-                <span className="text-lg">{level}</span>
-              ) : (
-                <Lock className="w-4 h-4" />
-              )}
-              {unlocked && !completed && (
-                <span className="text-[9px] opacity-60 mt-0.5">
-                  <Star className="w-2.5 h-2.5 inline" /> {config.coinsReward}
-                </span>
-              )}
-            </button>
-          );
-        })}
+        <div className="mb-2 flex items-center gap-2">
+          <span className={`text-xs font-display font-bold uppercase tracking-wider ${tier2Unlocked ? diffColor[difficulty] : "text-muted-foreground"}`}>
+            Tier 2 · Three numbers {!tier2Unlocked && "🔒"}
+          </span>
+          <div className="flex-1 h-px bg-border" />
+        </div>
+        {!tier2Unlocked && (
+          <p className="text-xs text-muted-foreground mb-2">
+            Complete all {TIER_LEVELS} Tier 1 levels to unlock harder 3-number challenges with 2× coin rewards.
+          </p>
+        )}
+        <div className="grid grid-cols-5 gap-2">
+          {tier2Levels.map(renderLevel)}
+        </div>
       </div>
     </div>
   );
