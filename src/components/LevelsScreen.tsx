@@ -37,7 +37,46 @@ export default function LevelsScreen({ difficulty, onBack, onPlayLevel }: Props)
 
   const isUnlocked = (level: number) => {
     if (level === 1) return true;
+    if (level === TIER_LEVELS + 1) return completedLevels.has(TIER_LEVELS);
     return completedLevels.has(level - 1);
+  };
+
+  const tier1Levels = Array.from({ length: TIER_LEVELS }, (_, i) => i + 1);
+  const tier2Levels = Array.from({ length: TOTAL_LEVELS - TIER_LEVELS }, (_, i) => i + TIER_LEVELS + 1);
+  const tier2Unlocked = completedLevels.has(TIER_LEVELS);
+
+  const renderLevel = (level: number) => {
+    const completed = completedLevels.has(level);
+    const unlocked = isUnlocked(level);
+    const config = getLevelConfig(difficulty, level);
+    return (
+      <button
+        key={level}
+        onClick={() => { if (!unlocked) return; playClick(); onPlayLevel(level); }}
+        disabled={!unlocked}
+        className={`relative aspect-square rounded-xl flex flex-col items-center justify-center text-sm font-display font-bold transition-all duration-200 ${
+          completed
+            ? "bg-primary text-primary-foreground shadow-lg"
+            : unlocked
+            ? "game-card hover:scale-105 hover:shadow-md cursor-pointer"
+            : "bg-muted/50 text-muted-foreground/40 cursor-not-allowed"
+        }`}
+        title={unlocked ? `Level ${level}: ${config.questionsCount}Q, ${config.timerDuration}s` : "Complete previous level to unlock"}
+      >
+        {completed ? (
+          <CheckCircle className="w-5 h-5" />
+        ) : unlocked ? (
+          <span className="text-lg">{level}</span>
+        ) : (
+          <Lock className="w-4 h-4" />
+        )}
+        {unlocked && !completed && (
+          <span className="text-[9px] opacity-60 mt-0.5">
+            <Star className="w-2.5 h-2.5 inline" /> {config.coinsReward}
+          </span>
+        )}
+      </button>
+    );
   };
 
   return (
