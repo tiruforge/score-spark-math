@@ -99,6 +99,56 @@ export function resetLevelHistory() {
 
 function genOnce(difficulty: Difficulty, config: LevelConfig): Question {
   const { min, max } = config.numberRange;
+  const tier2 = isTier2(config.level);
+
+  if (tier2) {
+    // Three-number calculations
+    if (difficulty === "easy") {
+      const a = rand(min, max);
+      const b = rand(min, max);
+      const c = rand(min, max);
+      const kind = rand(0, 2);
+      if (kind === 0) return makeQ(`${a} + ${b} + ${c}`, a + b + c);
+      if (kind === 1) {
+        const big = a + b;
+        return makeQ(`${big} − ${c}`, big - c);
+      }
+      return makeQ(`${a} + ${b} − ${Math.min(c, a + b)}`, a + b - Math.min(c, a + b));
+    }
+
+    if (difficulty === "medium") {
+      const a = rand(2, Math.max(6, Math.floor(max / 2)));
+      const b = rand(2, Math.max(6, Math.floor(max / 2)));
+      const c = rand(min, max);
+      const kind = rand(0, 2);
+      if (kind === 0) return makeQ(`${a} × ${b} + ${c}`, a * b + c);
+      if (kind === 1) return makeQ(`${a} × ${b} − ${c}`, a * b - c);
+      // (a + b) × c
+      const aa = rand(2, 9);
+      const bb = rand(2, 9);
+      const cc = rand(2, 6);
+      return makeQ(`(${aa} + ${bb}) × ${cc}`, (aa + bb) * cc);
+    }
+
+    // Hard tier 2
+    const kind = rand(0, 2);
+    if (kind === 0) {
+      const a = rand(2, 9);
+      const b = rand(2, 9);
+      const c = rand(2, 9);
+      return makeQ(`${a} × ${b} × ${c}`, a * b * c);
+    }
+    if (kind === 1) {
+      const base = rand(2, 6);
+      const exp = rand(2, 3);
+      const add = rand(min, max);
+      return makeQ(`${base}^${exp} + ${add}`, Math.pow(base, exp) + add);
+    }
+    const percent = [10, 20, 25, 50][rand(0, 3)];
+    const num = [40, 80, 100, 120, 200][rand(0, 4)];
+    const add = rand(min, max);
+    return makeQ(`${percent}% of ${num} + ${add}`, (percent * num) / 100 + add);
+  }
 
   if (difficulty === "easy") {
     const isAdd = Math.random() > 0.5;
