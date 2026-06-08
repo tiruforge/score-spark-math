@@ -105,7 +105,7 @@ export default function Index() {
         <LevelsScreen difficulty={levelsDifficulty} onBack={() => setScreen("home")} onPlayLevel={handlePlayLevel} />
       )}
       {screen === "level-play" && (
-        <LevelPlayScreen key={`${levelsDifficulty}-${currentLevel}`} difficulty={levelsDifficulty} level={currentLevel} onBack={() => setScreen("levels")} onComplete={handleLevelComplete} />
+        <LevelPlayScreen key={`${levelsDifficulty}-${currentStage}-${currentLevel}`} difficulty={levelsDifficulty} level={currentLevel} stage={currentStage} onBack={() => setScreen("levels")} onComplete={handleLevelComplete} />
       )}
       {screen === "privacy" && <PrivacyPolicyScreen onBack={() => setScreen("settings")} />}
       {screen === "about" && <AboutScreen onBack={() => setScreen("settings")} />}
