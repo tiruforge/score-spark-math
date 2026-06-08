@@ -36,9 +36,9 @@ const diffColor: Record<Difficulty, string> = {
   hard: "text-hard",
 };
 
-export default function LevelPlayScreen({ difficulty, level, onBack, onComplete }: Props) {
+export default function LevelPlayScreen({ difficulty, level, stage = 1, onBack, onComplete }: Props) {
   const settings = getSettings();
-  const config = getLevelConfig(difficulty, level);
+  const config = getLevelConfig(difficulty, level, stage);
 
   const [question, setQuestion] = useState<Question>(() => { resetLevelHistory(); return generateLevelQuestion(difficulty, config); });
   const [qNum, setQNum] = useState(1);
@@ -57,10 +57,10 @@ export default function LevelPlayScreen({ difficulty, level, onBack, onComplete 
     setFinished(true);
 
     if (didPass) {
-      saveLevelProgress(difficulty, level, finalScore);
+      saveLevelProgress(difficulty, stage, level);
       addCoins(config.coinsReward);
     }
-  }, [config, difficulty, level]);
+  }, [config, difficulty, level, stage]);
 
   const nextQuestion = useCallback(() => {
     if (qNum >= config.questionsCount || lives <= 0) {
