@@ -13,12 +13,17 @@ export function getCurrentMonthYear(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
-export const TOTAL_LEVELS = 40;
+export const TIER_LEVELS = 40;
+export const TOTAL_LEVELS = 80; // Tier 1: 1-40 (two-number), Tier 2: 41-80 (three-number)
 export const MONTHLY_COMPLETION_BONUS: Record<Difficulty, number> = {
   easy: 100,
   medium: 200,
   hard: 300,
 };
+
+export function isTier2(level: number): boolean {
+  return level > TIER_LEVELS;
+}
 
 export function getLevelConfig(difficulty: Difficulty, level: number): LevelConfig {
   // Base values per difficulty
@@ -29,25 +34,29 @@ export function getLevelConfig(difficulty: Difficulty, level: number): LevelConf
   };
 
   const b = bases[difficulty];
+  const tier2 = isTier2(level);
 
-  // Progressive scaling over 40 levels
-  const progress = (level - 1) / 39; // 0 to 1
+  // Progress within the current tier (0..1)
+  const tierLevel = tier2 ? level - TIER_LEVELS : level;
+  const progress = (tierLevel - 1) / (TIER_LEVELS - 1);
 
   // Questions: 5 → 15
   const questionsCount = Math.round(b.questions + progress * 10);
 
-  // Timer shrinks: base → base * 0.4 (much less time at level 40)
-  const timerDuration = Math.round(b.timer * (1 - progress * 0.6));
+  // Timer: tier 2 gets +5s base (three numbers take longer to read), still shrinks
+  const baseTimer = tier2 ? b.timer + 5 : b.timer;
+  const timerDuration = Math.round(baseTimer * (1 - progress * 0.6));
 
-  // Number range grows
+  // Number range grows; tier 2 starts wider
   const rangeGrowth = Math.round(progress * b.maxNum * 2);
   const numberRange = {
     min: b.minNum,
     max: b.maxNum + rangeGrowth,
   };
 
-  // Coins scale up slightly
-  const coinsReward = Math.round(b.coins * (1 + progress * 0.5));
+  // Coins: tier 2 doubles the reward to honour the extra challenge
+  const tierMultiplier = tier2 ? 2 : 1;
+  const coinsReward = Math.round(b.coins * (1 + progress * 0.5) * tierMultiplier);
 
   return { level, questionsCount, timerDuration, numberRange, coinsReward };
 }
