@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { ArrowLeft, Lock, CheckCircle, Star, Zap, Brain, Flame } from "lucide-react";
 import { playClick } from "@/lib/sounds";
-import { TOTAL_LEVELS, getCurrentMonthYear, getLevelConfig } from "@/lib/levels";
+import { TOTAL_LEVELS, TIER_LEVELS, getCurrentMonthYear, getLevelConfig } from "@/lib/levels";
 import type { Difficulty } from "@/lib/game";
 
 interface Props {
