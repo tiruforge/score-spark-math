@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { ArrowLeft, Heart, Star, Timer } from "lucide-react";
-import { generateLevelQuestion, getLevelConfig, resetLevelHistory, getProgressKey } from "@/lib/levels";
+import { generateLevelQuestion, getLevelConfig, resetLevelHistory } from "@/lib/levels";
 import { getSettings, type Difficulty, type Question } from "@/lib/game";
 import { playCorrect, playWrong, playClick } from "@/lib/sounds";
 import { addCoins } from "@/lib/achievements";
@@ -8,9 +8,9 @@ import { getCurrentMonthYear } from "@/lib/levels";
 
 const LEVEL_PROGRESS_KEY = "mathmatch_level_progress";
 
-function saveLevelProgress(difficulty: Difficulty, stage: number, level: number) {
+function saveLevelProgress(difficulty: Difficulty, level: number, score: number) {
   const monthYear = getCurrentMonthYear();
-  const key = getProgressKey(difficulty, stage, monthYear);
+  const key = `${difficulty}_${monthYear}`;
   try {
     const data = JSON.parse(localStorage.getItem(LEVEL_PROGRESS_KEY) || "{}");
     if (!data[key]) data[key] = [];
@@ -25,7 +25,6 @@ function saveLevelProgress(difficulty: Difficulty, stage: number, level: number)
 interface Props {
   difficulty: Difficulty;
   level: number;
-  stage?: number;
   onBack: () => void;
   onComplete: () => void;
 }
@@ -36,9 +35,9 @@ const diffColor: Record<Difficulty, string> = {
   hard: "text-hard",
 };
 
-export default function LevelPlayScreen({ difficulty, level, stage = 1, onBack, onComplete }: Props) {
+export default function LevelPlayScreen({ difficulty, level, onBack, onComplete }: Props) {
   const settings = getSettings();
-  const config = getLevelConfig(difficulty, level, stage);
+  const config = getLevelConfig(difficulty, level);
 
   const [question, setQuestion] = useState<Question>(() => { resetLevelHistory(); return generateLevelQuestion(difficulty, config); });
   const [qNum, setQNum] = useState(1);
@@ -57,10 +56,10 @@ export default function LevelPlayScreen({ difficulty, level, stage = 1, onBack, 
     setFinished(true);
 
     if (didPass) {
-      saveLevelProgress(difficulty, stage, level);
+      saveLevelProgress(difficulty, level, finalScore);
       addCoins(config.coinsReward);
     }
-  }, [config, difficulty, level, stage]);
+  }, [config, difficulty, level]);
 
   const nextQuestion = useCallback(() => {
     if (qNum >= config.questionsCount || lives <= 0) {
@@ -191,7 +190,7 @@ export default function LevelPlayScreen({ difficulty, level, stage = 1, onBack, 
           <ArrowLeft className="w-5 h-5" />
         </button>
         <span className={`font-display font-bold text-lg ${diffColor[difficulty]}`}>
-          {stage > 1 ? `S${stage} • ` : ""}Level {level}
+          Level {level}
         </span>
         <div className="flex items-center gap-1">
           {Array.from({ length: 3 }).map((_, i) => (
