@@ -25,6 +25,7 @@ export default function Index() {
   const [toastAchievements, setToastAchievements] = useState<Achievement[]>([]);
   const [levelsDifficulty, setLevelsDifficulty] = useState<Difficulty>("easy");
   const [currentLevel, setCurrentLevel] = useState(1);
+  const [currentStage, setCurrentStage] = useState(1);
 
   const startGame = (d: Difficulty) => {
     setDifficulty(d);
@@ -56,8 +57,9 @@ export default function Index() {
     setScreen("levels");
   };
 
-  const handlePlayLevel = (level: number) => {
+  const handlePlayLevel = (level: number, stage: number = 1) => {
     setCurrentLevel(level);
+    setCurrentStage(stage);
     setScreen("level-play");
   };
 
@@ -103,7 +105,7 @@ export default function Index() {
         <LevelsScreen difficulty={levelsDifficulty} onBack={() => setScreen("home")} onPlayLevel={handlePlayLevel} />
       )}
       {screen === "level-play" && (
-        <LevelPlayScreen key={`${levelsDifficulty}-${currentLevel}`} difficulty={levelsDifficulty} level={currentLevel} onBack={() => setScreen("levels")} onComplete={handleLevelComplete} />
+        <LevelPlayScreen key={`${levelsDifficulty}-${currentStage}-${currentLevel}`} difficulty={levelsDifficulty} level={currentLevel} stage={currentStage} onBack={() => setScreen("levels")} onComplete={handleLevelComplete} />
       )}
       {screen === "privacy" && <PrivacyPolicyScreen onBack={() => setScreen("settings")} />}
       {screen === "about" && <AboutScreen onBack={() => setScreen("settings")} />}
