@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { ArrowLeft, Heart, Star, Timer } from "lucide-react";
-import { generateLevelQuestion, getLevelConfig, resetLevelHistory } from "@/lib/levels";
+import { generateLevelQuestion, getLevelConfig, resetLevelHistory, getProgressKey } from "@/lib/levels";
 import { getSettings, type Difficulty, type Question } from "@/lib/game";
 import { playCorrect, playWrong, playClick } from "@/lib/sounds";
 import { addCoins } from "@/lib/achievements";
@@ -8,9 +8,9 @@ import { getCurrentMonthYear } from "@/lib/levels";
 
 const LEVEL_PROGRESS_KEY = "mathmatch_level_progress";
 
-function saveLevelProgress(difficulty: Difficulty, level: number, score: number) {
+function saveLevelProgress(difficulty: Difficulty, stage: number, level: number) {
   const monthYear = getCurrentMonthYear();
-  const key = `${difficulty}_${monthYear}`;
+  const key = getProgressKey(difficulty, stage, monthYear);
   try {
     const data = JSON.parse(localStorage.getItem(LEVEL_PROGRESS_KEY) || "{}");
     if (!data[key]) data[key] = [];
@@ -25,6 +25,7 @@ function saveLevelProgress(difficulty: Difficulty, level: number, score: number)
 interface Props {
   difficulty: Difficulty;
   level: number;
+  stage?: number;
   onBack: () => void;
   onComplete: () => void;
 }
