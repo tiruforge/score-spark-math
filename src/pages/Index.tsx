@@ -57,8 +57,9 @@ export default function Index() {
     setScreen("levels");
   };
 
-  const handlePlayLevel = (level: number) => {
+  const handlePlayLevel = (level: number, stage: number = 1) => {
     setCurrentLevel(level);
+    setCurrentStage(stage);
     setScreen("level-play");
   };
 
