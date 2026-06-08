@@ -191,7 +191,7 @@ export default function LevelPlayScreen({ difficulty, level, stage = 1, onBack, 
           <ArrowLeft className="w-5 h-5" />
         </button>
         <span className={`font-display font-bold text-lg ${diffColor[difficulty]}`}>
-          Level {level}
+          {stage > 1 ? `S${stage} • ` : ""}Level {level}
         </span>
         <div className="flex items-center gap-1">
           {Array.from({ length: 3 }).map((_, i) => (
