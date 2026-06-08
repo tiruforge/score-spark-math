@@ -148,12 +148,11 @@ export function generateQuestion(difficulty: Difficulty): Question {
   return q;
 }
 
-export function getTimerDuration(difficulty: Difficulty): number {
-  switch (difficulty) {
-    case "easy": return 15;
-    case "medium": return 20;
-    case "hard": return 30;
-  }
+export const TIMER_OPTIONS = [5, 8, 10, 15, 20] as const;
+export const DEFAULT_TIMER = 15;
+
+export function getTimerDuration(_difficulty: Difficulty): number {
+  return getSettings().timerSeconds;
 }
 
 const SCORES_KEY = "mathmatch_scores";
@@ -175,12 +174,13 @@ export function getScores(): ScoreEntry[] {
 export interface Settings {
   soundEnabled: boolean;
   questionsPerRound: number;
+  timerSeconds: number;
 }
 
 export function getSettings(): Settings {
   try {
-    return { soundEnabled: true, questionsPerRound: 10, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") };
-  } catch { return { soundEnabled: true, questionsPerRound: 10 }; }
+    return { soundEnabled: true, questionsPerRound: 10, timerSeconds: DEFAULT_TIMER, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") };
+  } catch { return { soundEnabled: true, questionsPerRound: 10, timerSeconds: DEFAULT_TIMER }; }
 }
 
 export function saveSettings(s: Settings) {

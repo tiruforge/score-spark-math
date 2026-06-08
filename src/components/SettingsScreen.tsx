@@ -1,5 +1,5 @@
-import { ArrowLeft, Volume2, VolumeX, Hash, Shield, Info } from "lucide-react";
-import { getSettings, saveSettings } from "@/lib/game";
+import { ArrowLeft, Volume2, VolumeX, Hash, Shield, Info, Timer } from "lucide-react";
+import { getSettings, saveSettings, TIMER_OPTIONS } from "@/lib/game";
 import { useState } from "react";
 import { playClick } from "@/lib/sounds";
 
@@ -60,6 +60,27 @@ export default function SettingsScreen({ onBack, onPrivacyPolicy, onAbout }: Pro
                 }`}
               >
                 {n}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Timer per question */}
+        <div className="game-card px-5 py-4 rounded-xl">
+          <div className="flex items-center gap-3 mb-3">
+            <Timer className="w-5 h-5 text-primary" />
+            <span className="font-display font-semibold">Time per Question</span>
+          </div>
+          <div className="flex gap-2">
+            {TIMER_OPTIONS.map(n => (
+              <button
+                key={n}
+                onClick={() => { playClick(); update({ timerSeconds: n }); }}
+                className={`flex-1 py-2 rounded-lg font-display font-bold text-sm transition-colors ${
+                  settings.timerSeconds === n ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                }`}
+              >
+                {n}s
               </button>
             ))}
           </div>
