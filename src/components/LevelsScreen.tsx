@@ -1,7 +1,20 @@
 import { useState, useEffect } from "react";
-import { ArrowLeft, Lock, CheckCircle, Star, Zap, Brain, Flame } from "lucide-react";
+import { ArrowLeft, Lock, CheckCircle, Star, Zap, Brain, Flame, Timer } from "lucide-react";
 import { playClick } from "@/lib/sounds";
 import { TOTAL_LEVELS, TIER_LEVELS, getCurrentMonthYear, getLevelConfig } from "@/lib/levels";
+import { TIMER_OPTIONS } from "@/lib/game";
+
+const LEVEL_TIMER_KEY = "mathmatch_level_timer";
+type LevelTimer = "auto" | number;
+
+export function getLevelTimerOverride(): LevelTimer {
+  try {
+    const v = localStorage.getItem(LEVEL_TIMER_KEY);
+    if (!v || v === "auto") return "auto";
+    const n = parseInt(v, 10);
+    return Number.isFinite(n) ? n : "auto";
+  } catch { return "auto"; }
+}
 import type { Difficulty } from "@/lib/game";
 
 interface Props {
