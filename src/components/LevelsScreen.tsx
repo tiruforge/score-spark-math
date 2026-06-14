@@ -46,7 +46,13 @@ const diffColor: Record<Difficulty, string> = {
 export default function LevelsScreen({ difficulty, onBack, onPlayLevel }: Props) {
   const monthYear = getCurrentMonthYear();
   const [completedLevels, setCompletedLevels] = useState<Set<number>>(() => getCompletedLevels(difficulty, monthYear));
+  const [levelTimer, setLevelTimer] = useState<LevelTimer>(() => getLevelTimerOverride());
   const Icon = diffIcon[difficulty];
+
+  const setTimerOverride = (v: LevelTimer) => {
+    setLevelTimer(v);
+    try { localStorage.setItem(LEVEL_TIMER_KEY, String(v)); } catch {}
+  };
 
   const isUnlocked = (level: number) => {
     if (level === 1) return true;
