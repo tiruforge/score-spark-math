@@ -5,6 +5,7 @@ import { getSettings, type Difficulty, type Question } from "@/lib/game";
 import { playCorrect, playWrong, playClick } from "@/lib/sounds";
 import { addCoins } from "@/lib/achievements";
 import { getCurrentMonthYear } from "@/lib/levels";
+import { getLevelTimerOverride } from "./LevelsScreen";
 
 const LEVEL_PROGRESS_KEY = "mathmatch_level_progress";
 
