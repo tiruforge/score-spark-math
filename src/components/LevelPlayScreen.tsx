@@ -38,7 +38,9 @@ const diffColor: Record<Difficulty, string> = {
 
 export default function LevelPlayScreen({ difficulty, level, onBack, onComplete }: Props) {
   const settings = getSettings();
-  const config = getLevelConfig(difficulty, level);
+  const baseConfig = getLevelConfig(difficulty, level);
+  const timerOverride = getLevelTimerOverride();
+  const config = { ...baseConfig, timerDuration: timerOverride === "auto" ? baseConfig.timerDuration : timerOverride };
 
   const [question, setQuestion] = useState<Question>(() => { resetLevelHistory(); return generateLevelQuestion(difficulty, config); });
   const [qNum, setQNum] = useState(1);
