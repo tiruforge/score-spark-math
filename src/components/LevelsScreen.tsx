@@ -1,7 +1,20 @@
 import { useState, useEffect } from "react";
-import { ArrowLeft, Lock, CheckCircle, Star, Zap, Brain, Flame } from "lucide-react";
+import { ArrowLeft, Lock, CheckCircle, Star, Zap, Brain, Flame, Timer } from "lucide-react";
 import { playClick } from "@/lib/sounds";
 import { TOTAL_LEVELS, TIER_LEVELS, getCurrentMonthYear, getLevelConfig } from "@/lib/levels";
+import { TIMER_OPTIONS } from "@/lib/game";
+
+const LEVEL_TIMER_KEY = "mathmatch_level_timer";
+type LevelTimer = "auto" | number;
+
+export function getLevelTimerOverride(): LevelTimer {
+  try {
+    const v = localStorage.getItem(LEVEL_TIMER_KEY);
+    if (!v || v === "auto") return "auto";
+    const n = parseInt(v, 10);
+    return Number.isFinite(n) ? n : "auto";
+  } catch { return "auto"; }
+}
 import type { Difficulty } from "@/lib/game";
 
 interface Props {
@@ -33,7 +46,13 @@ const diffColor: Record<Difficulty, string> = {
 export default function LevelsScreen({ difficulty, onBack, onPlayLevel }: Props) {
   const monthYear = getCurrentMonthYear();
   const [completedLevels, setCompletedLevels] = useState<Set<number>>(() => getCompletedLevels(difficulty, monthYear));
+  const [levelTimer, setLevelTimer] = useState<LevelTimer>(() => getLevelTimerOverride());
   const Icon = diffIcon[difficulty];
+
+  const setTimerOverride = (v: LevelTimer) => {
+    setLevelTimer(v);
+    try { localStorage.setItem(LEVEL_TIMER_KEY, String(v)); } catch {}
+  };
 
   const isUnlocked = (level: number) => {
     if (level === 1) return true;
@@ -80,8 +99,8 @@ export default function LevelsScreen({ difficulty, onBack, onPlayLevel }: Props)
   };
 
   return (
-    <div className="flex flex-col min-h-screen px-4 py-6 max-w-md mx-auto">
-      <div className="flex items-center gap-3 mb-4">
+    <div className="flex flex-col h-screen px-4 py-6 max-w-md mx-auto overflow-hidden">
+      <div className="flex items-center gap-3 mb-4 shrink-0">
         <button onClick={() => { playClick(); onBack(); }} className="p-2 rounded-xl hover:bg-secondary transition-colors">
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -89,7 +108,7 @@ export default function LevelsScreen({ difficulty, onBack, onPlayLevel }: Props)
         <h1 className="font-display font-bold text-xl">{diffLabel[difficulty]} Levels</h1>
       </div>
 
-      <div className="game-card p-4 rounded-2xl mb-4 text-center">
+      <div className="game-card p-4 rounded-2xl mb-3 text-center shrink-0">
         <p className="text-sm text-muted-foreground">
           {new Date().toLocaleString("default", { month: "long", year: "numeric" })}
         </p>
@@ -103,6 +122,35 @@ export default function LevelsScreen({ difficulty, onBack, onPlayLevel }: Props)
           />
         </div>
       </div>
+
+      <div className="game-card p-3 rounded-2xl mb-3 shrink-0">
+        <div className="flex items-center gap-2 mb-2">
+          <Timer className="w-4 h-4 text-primary" />
+          <span className="text-xs font-display font-bold uppercase tracking-wider text-muted-foreground">Time per question</span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => { playClick(); setTimerOverride("auto"); }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-colors ${
+              levelTimer === "auto" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+            }`}
+          >
+            Auto
+          </button>
+          {TIMER_OPTIONS.map(n => (
+            <button
+              key={n}
+              onClick={() => { playClick(); setTimerOverride(n); }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-colors ${
+                levelTimer === n ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+              }`}
+            >
+              {n}s
+            </button>
+          ))}
+        </div>
+      </div>
+
 
       <div className="flex-1 overflow-y-auto">
         <div className="mb-2 flex items-center gap-2">
