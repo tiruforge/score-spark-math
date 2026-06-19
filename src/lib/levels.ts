@@ -172,16 +172,35 @@ function genOnce(difficulty: Difficulty, config: LevelConfig): Question {
     return makeQ(`${b2 * answer} ÷ ${b2}`, answer);
   }
 
-  // Hard
-  const isPower = Math.random() > 0.5;
-  if (isPower) {
-    const base = rand(2, 9);
-    const exp = rand(2, 3);
-    return makeQ(`${base}^${exp}`, Math.pow(base, exp));
+  // Hard (tier 1) — brutal
+  const kind = rand(0, 4);
+  if (kind === 0) {
+    const a = rand(12, 39);
+    const b = rand(12, 29);
+    return makeQ(`${a} × ${b}`, a * b);
   }
-  const percent = [10, 20, 25, 50, 75][rand(0, 4)];
-  const num = [20, 40, 60, 80, 100, 120, 150, 200][rand(0, 7)];
-  return makeQ(`${percent}% of ${num}`, (percent * num) / 100);
+  if (kind === 1) {
+    const base = rand(4, 13);
+    const exp = rand(2, 3);
+    const add = rand(17, 99);
+    return makeQ(`${base}^${exp} + ${add}`, Math.pow(base, exp) + add);
+  }
+  if (kind === 2) {
+    const root = rand(11, 25);
+    return makeQ(`√${root * root}`, root);
+  }
+  if (kind === 3) {
+    const a = rand(6, 14);
+    const b = rand(4, 12);
+    const c = rand(6, 14);
+    const d = rand(4, 12);
+    return makeQ(`${a} × ${b} + ${c} × ${d}`, a * b + c * d);
+  }
+  const a = rand(13, 39);
+  const b = rand(13, 39);
+  const c = rand(3, 9);
+  const d = rand(11, 49);
+  return makeQ(`(${a} + ${b}) × ${c} − ${d}`, (a + b) * c - d);
 }
 
 export function generateLevelQuestion(difficulty: Difficulty, config: LevelConfig): Question {
