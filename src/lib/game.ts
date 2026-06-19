@@ -149,13 +149,13 @@ function buildQ(rng: RNG, text: string, answer: number): Question {
 
 function generateOptions(rng: RNG, correct: number): number[] {
   const opts = new Set<number>([correct]);
+  const span = Math.max(6, Math.round(Math.abs(correct) * 0.12));
   let guard = 0;
   while (opts.size < 4 && guard++ < 100) {
-    const offset = randR(rng, 1, 15);
+    const offset = randR(rng, 1, span);
     const wrong = correct + (rng() > 0.5 ? offset : -offset);
     if (wrong !== correct && wrong >= 0) opts.add(wrong);
   }
-  // Fallback in case offsets collided too much
   let fill = 1;
   while (opts.size < 4) {
     const candidate = correct + fill;
