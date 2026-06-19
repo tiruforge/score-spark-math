@@ -83,15 +83,64 @@ function generateMediumQ(rng: RNG): Question {
 }
 
 function generateHardQ(rng: RNG): Question {
-  const isPower = rng() > 0.5;
-  if (isPower) {
-    const base = randR(rng, 2, 9);
-    const exp = randR(rng, 2, 3);
-    return buildQ(rng, `${base}^${exp}`, Math.pow(base, exp));
+  // Brutal hard: large multi-step, powers, roots, mixed percent + arithmetic
+  const kind = randR(rng, 0, 6);
+
+  // 1) Big multiplication: 2-digit × 2-digit
+  if (kind === 0) {
+    const a = randR(rng, 12, 39);
+    const b = randR(rng, 12, 29);
+    return buildQ(rng, `${a} × ${b}`, a * b);
   }
-  const percent = pickR(rng, [10, 20, 25, 50, 75]);
-  const num = pickR(rng, [20, 40, 60, 80, 100, 120, 150, 200]);
-  return buildQ(rng, `${percent}% of ${num}`, (percent * num) / 100);
+
+  // 2) Power + add/sub: base^exp ± n
+  if (kind === 1) {
+    const base = randR(rng, 4, 13);
+    const exp = randR(rng, 2, 3);
+    const add = randR(rng, 17, 99);
+    const sign = rng() > 0.5 ? 1 : -1;
+    const val = Math.pow(base, exp) + sign * add;
+    return buildQ(rng, `${base}^${exp} ${sign > 0 ? "+" : "−"} ${add}`, val);
+  }
+
+  // 3) Square root of perfect square (large)
+  if (kind === 2) {
+    const root = randR(rng, 11, 25);
+    return buildQ(rng, `√${root * root}`, root);
+  }
+
+  // 4) Tricky percent of awkward number + add
+  if (kind === 3) {
+    const percent = pickR(rng, [12, 15, 18, 35, 45, 65, 85]);
+    const num = pickR(rng, [40, 60, 80, 120, 140, 160, 180, 220, 240]);
+    const add = randR(rng, 13, 87);
+    const base = (percent * num) / 100;
+    if (!Number.isInteger(base)) return generateHardQ(rng);
+    return buildQ(rng, `${percent}% of ${num} + ${add}`, base + add);
+  }
+
+  // 5) Order of operations: a × b + c × d
+  if (kind === 4) {
+    const a = randR(rng, 6, 14);
+    const b = randR(rng, 4, 12);
+    const c = randR(rng, 6, 14);
+    const d = randR(rng, 4, 12);
+    return buildQ(rng, `${a} × ${b} + ${c} × ${d}`, a * b + c * d);
+  }
+
+  // 6) Large division with remainder-free quotient
+  if (kind === 5) {
+    const divisor = randR(rng, 11, 19);
+    const quotient = randR(rng, 11, 29);
+    return buildQ(rng, `${divisor * quotient} ÷ ${divisor}`, quotient);
+  }
+
+  // 7) Nested: (a + b) × c − d
+  const a = randR(rng, 13, 39);
+  const b = randR(rng, 13, 39);
+  const c = randR(rng, 3, 9);
+  const d = randR(rng, 11, 49);
+  return buildQ(rng, `(${a} + ${b}) × ${c} − ${d}`, (a + b) * c - d);
 }
 
 function buildQ(rng: RNG, text: string, answer: number): Question {
