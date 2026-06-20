@@ -4,6 +4,7 @@ import type { Difficulty } from "@/lib/game";
 import { playClick, playCorrect } from "@/lib/sounds";
 import { getDailyChallengeState } from "@/lib/daily-challenge";
 import { getCoins } from "@/lib/achievements";
+import SessionStats from "@/components/SessionStats";
 
 interface Props {
   onStart: (d: Difficulty) => void;
