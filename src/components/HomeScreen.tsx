@@ -172,11 +172,12 @@ export default function HomeScreen({ onStart, onScores, onSettings, onDailyChall
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen px-6 py-10 gap-6">
+      <SessionStats />
       <div className="animate-bounce-in text-center">
         {/* Ball sits above the title */}
         <span
           ref={ballHomeRef}
-          className="block mx-auto mb-1"
+          className="block mx-auto mb-4 -mt-6"
           style={{ width: BALL_SIZE, height: BALL_SIZE }}
           aria-hidden="true"
         />
