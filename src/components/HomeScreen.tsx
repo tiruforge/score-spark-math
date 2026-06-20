@@ -177,7 +177,7 @@ export default function HomeScreen({ onStart, onScores, onSettings, onDailyChall
         {/* Ball sits above the title */}
         <span
           ref={ballHomeRef}
-          className="block mx-auto mb-4 -mt-6"
+          className="block mx-auto mb-6 -mt-16"
           style={{ width: BALL_SIZE, height: BALL_SIZE }}
           aria-hidden="true"
         />
