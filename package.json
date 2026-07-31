@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "android:sdk36": "node scripts/android-target-sdk-36.mjs",
-    "android:sync": "npm run build && npx cap sync android && npm run android:sdk36"
+    "android:sync": "npm run build && npx cap sync android && npm run android:sdk36 && npm run android:play-fixes",
+    "android:play-fixes": "node scripts/android-play-warnings.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.2",
