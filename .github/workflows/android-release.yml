@@ -1,0 +1,142 @@
+name: Android Release (TWA → Play draft)
+
+# Builds a signed Android App Bundle from the deployed PWA and uploads it to
+# Google Play as a DRAFT release. Nothing goes live without you promoting it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Version name shown in Play (e.g. 1.0.0.6)"
+        required: true
+        default: "1.0.0.6"
+      track:
+        description: "Play track for the draft"
+        required: true
+        default: "internal"
+        type: choice
+        options: [internal, alpha, beta, production]
+  # Optional: build automatically whenever you tag a release
+  push:
+    tags:
+      - "v*"
+
+env:
+  SITE_URL: https://score-spark-math.lovable.app
+  APP_ID: com.tirumalarao.mathmatch2
+  TWA_DIR: ${{ github.workspace }}/twa
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform 36 + build tools
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Restore signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Missing repo secret ANDROID_KEYSTORE_BASE64"
+            exit 1
+          fi
+          mkdir -p "$TWA_DIR"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$TWA_DIR/android.keystore"
+          echo "Keystore restored ($(stat -c%s "$TWA_DIR/android.keystore") bytes)"
+
+      - name: Compute version code
+        id: version
+        run: |
+          # Monotonic version code: total commit count + offset so it always
+          # exceeds the version codes you already uploaded manually.
+          BASE=${{ vars.VERSION_CODE_OFFSET || 100 }}
+          CODE=$(( BASE + $(git rev-list --count HEAD) ))
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "Version code: $CODE"
+
+      - name: Wait for Netlify deploy to serve the latest manifest
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS "$SITE_URL/manifest.json" | grep -q '"orientation"'; then
+              echo "Live manifest reachable."
+              curl -fsS "$SITE_URL/manifest.json" | head -20
+              exit 0
+            fi
+            echo "Waiting for $SITE_URL ... ($i)"
+            sleep 15
+          done
+          echo "::error::Could not fetch $SITE_URL/manifest.json"
+          exit 1
+
+      - name: Generate twa-manifest.json
+        env:
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+          VERSION_NAME: ${{ github.event.inputs.version_name || github.ref_name }}
+          KEYSTORE_PATH: ${{ github.workspace }}/twa/android.keystore
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: node scripts/generate-twa-manifest.mjs "$TWA_DIR"
+
+      - name: Install Bubblewrap (the PWABuilder Android engine)
+        run: npm install -g @bubblewrap/cli@latest
+
+      - name: Regenerate the Android project
+        working-directory: ${{ env.TWA_DIR }}
+        env:
+          BUBBLEWRAP_JDK_PATH: ${{ env.JAVA_HOME }}
+          BUBBLEWRAP_ANDROID_SDK_PATH: ${{ env.ANDROID_HOME }}
+        run: |
+          # Point Bubblewrap at the CI-provided JDK/SDK instead of prompting.
+          mkdir -p "$HOME/.bubblewrap"
+          cat > "$HOME/.bubblewrap/config.json" <<EOF
+          { "jdkPath": "$JAVA_HOME", "androidSdkPath": "$ANDROID_HOME" }
+          EOF
+          bubblewrap update --skipVersionUpgrade
+
+      - name: Apply Play Console warning fixes
+        run: node scripts/android-play-warnings.mjs "$TWA_DIR"
+
+      - name: Build signed AAB
+        working-directory: ${{ env.TWA_DIR }}
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: bubblewrap build --skipPwaValidation
+
+      - name: Upload AAB as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mathmatch-aab
+          path: ${{ env.TWA_DIR }}/app-release-bundle.aab
+          if-no-files-found: error
+
+      - name: Publish draft release to Google Play
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.APP_ID }}
+          releaseFiles: ${{ env.TWA_DIR }}/app-release-bundle.aab
+          track: ${{ github.event.inputs.track || 'internal' }}
+          status: draft
+          releaseName: ${{ github.event.inputs.version_name || github.ref_name }}
